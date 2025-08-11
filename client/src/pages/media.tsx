@@ -120,7 +120,7 @@ export default function Media() {
                 <SelectItem value="all">All Types</SelectItem>
                 <SelectItem value="image">Images</SelectItem>
                 <SelectItem value="video">Videos</SelectItem>
-                <SelectItem value="application">Documents</SelectItem>
+                <SelectItem value="document">Documents</SelectItem>
               </SelectContent>
             </Select>
             <Button variant="outline" data-testid="button-grid-view">
