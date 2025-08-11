@@ -22,7 +22,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Get user organizations
-      const userOrgs = await storage.getUserOrganizations(userId);
+      let userOrgs = await storage.getUserOrganizations(userId);
+      
+      // If user has no organizations, create a default one
+      if (userOrgs.length === 0) {
+        const defaultOrg = await storage.createOrganization({
+          name: "My Organization",
+          slug: `org-${userId}`,
+          description: "Your default organization",
+          settings: {}
+        });
+        
+        await storage.addUserToOrganization({
+          userId,
+          organizationId: defaultOrg.id,
+          role: 'org_admin'
+        });
+        
+        userOrgs = await storage.getUserOrganizations(userId);
+      }
+      
       const orgs = await Promise.all(
         userOrgs.map(async (userOrg) => {
           const org = await storage.getOrganization(userOrg.organizationId);
