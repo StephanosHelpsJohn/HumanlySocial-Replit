@@ -6,6 +6,7 @@ import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { ObjectPermission } from "./objectAcl";
 import { Server as SocketIOServer } from "socket.io";
 import { insertCreatorSchema, insertMessageSchema, insertMediaAssetSchema, insertPostSchema } from "@shared/schema";
+import { seedDummyData } from "./seedData";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -103,7 +104,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         impressions: Math.floor(Math.random() * 10000) + 50000,
         reach: Math.floor(Math.random() * 8000) + 40000,
         engagement: Math.floor(Math.random() * 2000) + 2000,
-        engagementRate: parseFloat((Math.random() * 2 + 3).toFixed(2)),
+        engagementRate: (Math.random() * 2 + 3).toFixed(2),
         metadata: {}
       };
 
@@ -446,6 +447,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error generating AI report:", error);
       res.status(500).json({ message: "Failed to generate AI report" });
+    }
+  });
+
+  // Admin seeding endpoint
+  app.post('/api/admin/seed-data', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Only allow seeding for development/testing
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(403).json({ message: "Seeding not allowed in production" });
+      }
+
+      console.log(`User ${userId} is seeding dummy data...`);
+      const result = await seedDummyData();
+      
+      if (result.success) {
+        res.json({ 
+          message: "Dummy data seeded successfully!", 
+          organizationId: result.organizationId 
+        });
+      } else {
+        res.status(500).json({ 
+          message: "Failed to seed dummy data", 
+          error: result.error 
+        });
+      }
+    } catch (error) {
+      console.error("Error in seeding endpoint:", error);
+      res.status(500).json({ message: "Internal server error" });
     }
   });
 

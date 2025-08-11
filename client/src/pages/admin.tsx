@@ -42,6 +42,16 @@ export default function Admin() {
     },
   });
 
+  const seedDataMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('POST', '/api/admin/seed-data', {});
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries();
+      window.location.reload(); // Refresh to show the new data
+    },
+  });
+
   if (!currentOrganization) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -73,6 +83,20 @@ export default function Admin() {
           </p>
         </div>
         <div className="flex items-center space-x-3">
+          <Button 
+            onClick={() => seedDataMutation.mutate()}
+            disabled={seedDataMutation.isPending}
+            variant="outline"
+            className="bg-green-50 text-green-700 border-green-200 hover:bg-green-100"
+            data-testid="button-seed-data"
+          >
+            {seedDataMutation.isPending ? (
+              <i className="fas fa-spinner fa-spin mr-2"></i>
+            ) : (
+              <i className="fas fa-seedling mr-2"></i>
+            )}
+            Create Demo Data
+          </Button>
           <Button 
             onClick={() => generateMetricsMutation.mutate()}
             disabled={generateMetricsMutation.isPending}

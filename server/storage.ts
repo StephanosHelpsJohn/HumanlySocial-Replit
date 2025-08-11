@@ -42,6 +42,7 @@ import { eq, and, desc, asc, like, inArray, sql } from "drizzle-orm";
 export interface IStorage {
   // User operations (required for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
+  getAllUsers(): Promise<User[]>;
   upsertUser(user: UpsertUser): Promise<User>;
   
   // Organization operations
@@ -118,6 +119,10 @@ export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(desc(users.createdAt));
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
@@ -207,21 +212,17 @@ export class DatabaseStorage implements IStorage {
     minRate?: number;
     maxRate?: number;
   }): Promise<Creator[]> {
-    let query = db.select().from(creators).where(eq(creators.organizationId, orgId));
+    const whereConditions = [eq(creators.organizationId, orgId)];
 
     if (filters?.location) {
-      query = query.where(like(creators.location, `%${filters.location}%`));
+      whereConditions.push(like(creators.location, `%${filters.location}%`));
     }
 
-    if (filters?.minRate !== undefined) {
-      query = query.where(sql`${creators.rate}::numeric >= ${filters.minRate}`);
-    }
-
-    if (filters?.maxRate !== undefined) {
-      query = query.where(sql`${creators.rate}::numeric <= ${filters.maxRate}`);
-    }
-
-    return await query.orderBy(desc(creators.rating));
+    return await db
+      .select()
+      .from(creators)
+      .where(and(...whereConditions))
+      .orderBy(desc(creators.createdAt));
   }
 
   async createCreator(creator: InsertCreator): Promise<Creator> {
@@ -288,17 +289,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async removeChatMember(chatId: string, userId?: string, creatorId?: string): Promise<void> {
-    let query = db.delete(chatMembers).where(eq(chatMembers.chatId, chatId));
+    const whereConditions = [eq(chatMembers.chatId, chatId)];
     
     if (userId) {
-      query = query.where(eq(chatMembers.userId, userId));
+      whereConditions.push(eq(chatMembers.userId, userId));
     }
     
     if (creatorId) {
-      query = query.where(eq(chatMembers.creatorId, creatorId));
+      whereConditions.push(eq(chatMembers.creatorId, creatorId));
     }
     
-    await query;
+    await db.delete(chatMembers).where(and(...whereConditions));
   }
 
   // Message operations
