@@ -90,8 +90,8 @@ export default function Sidebar() {
         {/* Main Navigation */}
         {navigationItems.map((item) => (
           <Link key={item.id} href={item.path}>
-            <a
-              className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors group ${
+            <div
+              className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors group cursor-pointer ${
                 isActive(item.path)
                   ? 'bg-hs-primary text-white'
                   : 'text-neutral-700 hover:bg-neutral-100'
@@ -109,7 +109,7 @@ export default function Sidebar() {
                   )}
                 </>
               )}
-            </a>
+            </div>
           </Link>
         ))}
 
@@ -122,8 +122,8 @@ export default function Sidebar() {
           )}
           {adminItems.map((item) => (
             <Link key={item.id} href={item.path}>
-              <a
-                className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors ${
+              <div
+                className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors cursor-pointer ${
                   isActive(item.path)
                     ? 'bg-hs-primary text-white'
                     : 'text-neutral-700 hover:bg-neutral-100'
@@ -134,7 +134,7 @@ export default function Sidebar() {
                 {!sidebarCollapsed && (
                   <span className="font-medium">{item.label}</span>
                 )}
-              </a>
+              </div>
             </Link>
           ))}
         </div>

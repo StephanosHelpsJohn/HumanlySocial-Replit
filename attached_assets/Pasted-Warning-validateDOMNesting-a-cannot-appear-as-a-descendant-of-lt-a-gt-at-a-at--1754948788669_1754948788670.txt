@@ -1,0 +1,35 @@
+Warning: validateDOMNesting(...): <a> cannot appear as a descendant of &lt;a&gt;.
+    at a
+    at a
+    at https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=c86ea1ad:205:18
+    at nav
+    at aside
+    at Sidebar (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/src/components/Sidebar.tsx:77:22)
+    at div
+    at div
+    at Layout (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/src/components/Layout.tsx:24:34)
+    at Switch (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=c86ea1ad:247:17)
+    at Router (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/src/App.tsx?v=TeLG1wnvd8m5EvSvS74zL:34:42)
+    at Provider (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-5AJU3CG7.js?v=c86ea1ad:38:15)
+    at TooltipProvider (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=c86ea1ad:60:5)
+    at QueryClientProvider (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=c86ea1ad:2805:3)
+    at App
+at a
+at a
+at https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=c86ea1ad:205:18
+at nav
+at aside
+at Sidebar (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/src/components/Sidebar.tsx:77:22)
+at div
+at div
+at Layout (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/src/components/Layout.tsx:24:34)
+at Switch (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=c86ea1ad:247:17)
+at Router (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/src/App.tsx?v=TeLG1wnvd8m5EvSvS74zL:34:42)
+at Provider (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-5AJU3CG7.js?v=c86ea1ad:38:15)
+at TooltipProvider (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=c86ea1ad:60:5)
+at QueryClientProvider (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=c86ea1ad:2805:3)
+at App
+at t.value (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:17465)
+at new t (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:12630)
+at t.value (https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:32766)
+at https://dfb9f221-3cd6-40e6-892d-34f150b3994b-00-2cxquooy7lyek.janeway.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:34400
