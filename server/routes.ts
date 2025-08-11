@@ -24,22 +24,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get user organizations
       let userOrgs = await storage.getUserOrganizations(userId);
       
-      // If user has no organizations, create a default one
+      // If user has no organizations, try to find or create a default one
       if (userOrgs.length === 0) {
-        const defaultOrg = await storage.createOrganization({
-          name: "My Organization",
-          slug: `org-${userId}`,
-          description: "Your default organization",
-          settings: {}
-        });
+        const slug = `org-${userId}`;
+        let defaultOrg;
         
-        await storage.addUserToOrganization({
-          userId,
-          organizationId: defaultOrg.id,
-          role: 'org_admin'
-        });
+        // Try to find existing organization
+        try {
+          const existingOrgs = await storage.getAllOrganizations();
+          defaultOrg = existingOrgs.find(org => org.slug === slug);
+        } catch (error) {
+          // Continue if search fails
+        }
         
-        userOrgs = await storage.getUserOrganizations(userId);
+        // Create if doesn't exist
+        if (!defaultOrg) {
+          try {
+            defaultOrg = await storage.createOrganization({
+              name: "My Organization",
+              slug,
+              description: "Your default organization",
+              settings: {}
+            });
+          } catch (error) {
+            // If creation fails due to duplicate, try to find it again
+            const existingOrgs = await storage.getAllOrganizations();
+            defaultOrg = existingOrgs.find(org => org.slug === slug);
+          }
+        }
+        
+        if (defaultOrg) {
+          // Check if user is already a member
+          const existingMembership = await storage.getUserOrganization(userId, defaultOrg.id);
+          if (!existingMembership) {
+            await storage.createUserOrganization({
+              userId,
+              organizationId: defaultOrg.id,
+              role: 'org_admin'
+            });
+          }
+          
+          userOrgs = await storage.getUserOrganizations(userId);
+        }
       }
       
       const orgs = await Promise.all(
