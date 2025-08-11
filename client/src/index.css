@@ -1,0 +1,116 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(249, 10%, 98%);
+  --foreground: hsl(220, 8.9%, 46.1%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(220, 8.9%, 46.1%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(220, 8.9%, 46.1%);
+  --primary: hsl(245, 58%, 51%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(262, 83%, 58%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --muted: hsl(210, 40%, 96%);
+  --muted-foreground: hsl(215.4, 16.3%, 46.9%);
+  --accent: hsl(142, 76%, 36%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(0, 84.2%, 60.2%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(214.3, 31.8%, 91.4%);
+  --input: hsl(214.3, 31.8%, 91.4%);
+  --ring: hsl(245, 58%, 51%);
+  --chart-1: hsl(245, 58%, 51%);
+  --chart-2: hsl(142, 76%, 36%);
+  --chart-3: hsl(38, 92%, 50%);
+  --chart-4: hsl(43, 74%, 66%);
+  --chart-5: hsl(27, 87%, 67%);
+  --sidebar: hsl(0, 0%, 100%);
+  --sidebar-foreground: hsl(220, 8.9%, 46.1%);
+  --sidebar-primary: hsl(245, 58%, 51%);
+  --sidebar-primary-foreground: hsl(0, 0%, 100%);
+  --sidebar-accent: hsl(210, 40%, 96%);
+  --sidebar-accent-foreground: hsl(245, 58%, 51%);
+  --sidebar-border: hsl(214.3, 31.8%, 91.4%);
+  --sidebar-ring: hsl(245, 58%, 51%);
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, monospace;
+  --radius: 0.5rem;
+  
+  /* Custom color variables for HumanlySocial */
+  --hs-primary: hsl(245, 58%, 51%);
+  --hs-secondary: hsl(262, 83%, 58%);
+  --hs-accent: hsl(142, 76%, 36%);
+  --hs-neutral-50: hsl(249, 10%, 98%);
+  --hs-neutral-100: hsl(243, 8%, 95%);
+  --hs-neutral-800: hsl(220, 13%, 18%);
+  --hs-neutral-900: hsl(224, 15%, 7%);
+}
+
+.dark {
+  --background: hsl(224, 15%, 7%);
+  --foreground: hsl(213, 31%, 91%);
+  --card: hsl(220, 13%, 18%);
+  --card-foreground: hsl(213, 31%, 91%);
+  --popover: hsl(224, 15%, 7%);
+  --popover-foreground: hsl(213, 31%, 91%);
+  --primary: hsl(245, 58%, 51%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(215, 27.9%, 16.9%);
+  --secondary-foreground: hsl(210, 40%, 98%);
+  --muted: hsl(215, 27.9%, 16.9%);
+  --muted-foreground: hsl(217.9, 10.6%, 64.9%);
+  --accent: hsl(142, 76%, 36%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 85.7%, 97.3%);
+  --border: hsl(215, 27.9%, 16.9%);
+  --input: hsl(215, 27.9%, 16.9%);
+  --ring: hsl(245, 58%, 51%);
+  --chart-1: hsl(220, 70%, 50%);
+  --chart-2: hsl(160, 60%, 45%);
+  --chart-3: hsl(30, 80%, 55%);
+  --chart-4: hsl(280, 65%, 60%);
+  --chart-5: hsl(340, 75%, 55%);
+  --sidebar: hsl(220, 13%, 18%);
+  --sidebar-foreground: hsl(213, 31%, 91%);
+  --sidebar-primary: hsl(245, 58%, 51%);
+  --sidebar-primary-foreground: hsl(0, 0%, 100%);
+  --sidebar-accent: hsl(215, 27.9%, 16.9%);
+  --sidebar-accent-foreground: hsl(245, 58%, 51%);
+  --sidebar-border: hsl(215, 27.9%, 16.9%);
+  --sidebar-ring: hsl(245, 58%, 51%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-inter;
+  }
+}
+
+@layer utilities {
+  .font-inter {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+/* Uppy styles override */
+.uppy-Dashboard-inner {
+  border-radius: 0.5rem;
+}
+
+.uppy-Dashboard-AddFiles {
+  border-radius: 0.5rem;
+}
