@@ -8,6 +8,16 @@ HumanlySocial is a comprehensive marketing and content management platform desig
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes (December 2024)
+
+### Brand Redesign - Humanly Social Style Guide Implementation
+- **Color Palette**: Updated to use Voltage Blue (#52B2FF), Juicy Orange (#FF6A00), Electric Violet (#5D00FF), Bubblegum Pink (#FF8AD8), Off-White (#F8F5F2), Deep Space (#1A1A1A)
+- **Typography**: Implemented Titan One for headlines/hero text and Poppins for body text
+- **Design Philosophy**: Confident, bubbly, maximalist aesthetic with bold borders, drop shadows, and vibrant gradients
+- **Landing Page**: Redesigned with animated gradients, playful copy ("Your New Obsession Has Arrived"), and bold CTAs
+- **Navigation**: Updated header with rounded elements, new brand colors, and improved organization switcher
+- **Components**: Added card styling with thick borders and color-clash shadows matching the brand guide
+
 ## System Architecture
 
 ### Frontend Architecture

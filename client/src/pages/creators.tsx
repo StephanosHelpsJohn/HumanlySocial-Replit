@@ -73,7 +73,7 @@ export default function Creators() {
                 <SelectValue placeholder="All Skills" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Skills</SelectItem>
+                <SelectItem value="all">All Skills</SelectItem>
                 <SelectItem value="photography">Photography</SelectItem>
                 <SelectItem value="video">Video Production</SelectItem>
                 <SelectItem value="social">Social Media</SelectItem>
@@ -87,7 +87,7 @@ export default function Creators() {
                 <SelectValue placeholder="Price Range" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Ranges</SelectItem>
+                <SelectItem value="all">All Ranges</SelectItem>
                 <SelectItem value="0-500">$0 - $500</SelectItem>
                 <SelectItem value="500-1500">$500 - $1,500</SelectItem>
                 <SelectItem value="1500-5000">$1,500 - $5,000</SelectItem>
