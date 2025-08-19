@@ -83,7 +83,7 @@ export default {
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
         inter: ['Inter', 'system-ui', 'sans-serif'],
-        headline: ['Titan One', 'system-ui', 'sans-serif'],
+        headline: ['Playfair Display', 'serif'],
         body: ['Poppins', 'system-ui', 'sans-serif'],
       },
       keyframes: {
