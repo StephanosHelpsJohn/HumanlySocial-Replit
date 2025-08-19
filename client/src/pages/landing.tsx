@@ -3,306 +3,143 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-off-white">
+    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
       {/* Header */}
-      <header className="px-6 py-4 bg-white border-b border-gray-200">
+      <header className="px-6 py-4 border-b border-gray-200 bg-white">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-r from-voltage-blue to-juicy-orange rounded-xl flex items-center justify-center">
-              <i className="fas fa-share-alt text-white text-lg"></i>
+            <div className="w-8 h-8 bg-gradient-to-r from-primary to-secondary rounded-lg flex items-center justify-center">
+              <i className="fas fa-share-alt text-white text-sm"></i>
             </div>
-            <h1 className="text-2xl font-headline text-deep-space">HumanlySocial</h1>
+            <h1 className="text-xl font-bold text-neutral-800">HumanlySocial</h1>
           </div>
           <Button 
             onClick={() => window.location.href = '/api/login'} 
-            className="bg-voltage-blue hover:bg-voltage-blue/90 font-body font-semibold rounded-xl px-6 py-3"
+            className="bg-primary hover:bg-primary/90"
             data-testid="button-login"
           >
-            You in?
+            Sign In
           </Button>
         </div>
       </header>
 
       {/* Hero Section */}
-      <main className="max-w-7xl mx-auto px-6 py-20">
-        <div className="bg-gradient-to-r from-voltage-blue to-electric-violet rounded-3xl px-16 py-20 text-center mb-20">
-          <h1 className="text-8xl font-headline text-white mb-8 leading-tight font-bold">
-            Grant Funding? You In?
+      <main className="max-w-7xl mx-auto px-6 py-16">
+        <div className="text-center mb-16">
+          <h1 className="text-5xl font-bold text-neutral-800 mb-6">
+            All-in-One Marketing & Content Management Platform
           </h1>
-          <p className="text-xl font-body text-white/90 mb-12 max-w-4xl mx-auto leading-relaxed">
-            Your plus-one to finding the right cash for your woman-owned tech startup in Austin. No gatekeepers, just good vibes.
+          <p className="text-xl text-neutral-600 mb-8 max-w-3xl mx-auto">
+            Streamline your Instagram marketing, connect with UGC creators, and leverage AI-powered analytics to grow your brand.
           </p>
+          <Button 
+            size="lg" 
+            onClick={() => window.location.href = '/api/login'}
+            className="bg-gradient-to-r from-primary to-secondary hover:opacity-90 text-lg px-8 py-3"
+            data-testid="button-get-started"
+          >
+            Get Started Free
+          </Button>
         </div>
 
-        {/* Find Your Funding Section */}
-        <div className="bg-white rounded-3xl p-12 shadow-xl mb-20">
-          <h2 className="text-4xl font-headline text-electric-violet mb-8 font-bold">
-            Find Your Funding
+        {/* Features Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+          <Card className="border-0 shadow-md">
+            <CardHeader>
+              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                <i className="fas fa-chart-line text-primary text-xl"></i>
+              </div>
+              <CardTitle>AI-Powered Analytics</CardTitle>
+              <CardDescription>
+                Get instant insights into your Instagram performance with plain-language explanations and actionable recommendations.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card className="border-0 shadow-md">
+            <CardHeader>
+              <div className="w-12 h-12 bg-secondary/10 rounded-lg flex items-center justify-center mb-4">
+                <i className="fas fa-calendar-alt text-secondary text-xl"></i>
+              </div>
+              <CardTitle>Content Strategy</CardTitle>
+              <CardDescription>
+                AI-generated content calendars with optimal posting times, captions, and hashtag recommendations.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card className="border-0 shadow-md">
+            <CardHeader>
+              <div className="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center mb-4">
+                <i className="fas fa-users text-accent text-xl"></i>
+              </div>
+              <CardTitle>Creator Network</CardTitle>
+              <CardDescription>
+                Find and collaborate with UGC creators in your area using our location-based creator finder.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card className="border-0 shadow-md">
+            <CardHeader>
+              <div className="w-12 h-12 bg-amber-500/10 rounded-lg flex items-center justify-center mb-4">
+                <i className="fas fa-comments text-amber-500 text-xl"></i>
+              </div>
+              <CardTitle>In-App Messaging</CardTitle>
+              <CardDescription>
+                Communicate directly with creators and team members through our integrated chat system.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card className="border-0 shadow-md">
+            <CardHeader>
+              <div className="w-12 h-12 bg-rose-500/10 rounded-lg flex items-center justify-center mb-4">
+                <i className="fab fa-instagram text-rose-500 text-xl"></i>
+              </div>
+              <CardTitle>Instagram Integration</CardTitle>
+              <CardDescription>
+                Schedule and publish content directly to Instagram with automated posting and performance tracking.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card className="border-0 shadow-md">
+            <CardHeader>
+              <div className="w-12 h-12 bg-emerald-500/10 rounded-lg flex items-center justify-center mb-4">
+                <i className="fas fa-images text-emerald-500 text-xl"></i>
+              </div>
+              <CardTitle>Media Management</CardTitle>
+              <CardDescription>
+                Organize and manage your brand assets with secure cloud storage and easy sharing capabilities.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </div>
+
+        {/* CTA Section */}
+        <div className="text-center bg-white rounded-2xl p-12 shadow-lg">
+          <h2 className="text-3xl font-bold text-neutral-800 mb-4">
+            Ready to Transform Your Marketing?
           </h2>
-          <p className="text-lg font-body text-deep-space/70 mb-10 max-w-4xl">
-            Use these filters to discover the grant opportunities that best fit your new company's stage, focus, and location. Everything updates in real-time. Let's get this bread.
+          <p className="text-lg text-neutral-600 mb-8">
+            Join thousands of brands already using HumanlySocial to scale their content marketing.
           </p>
-          
-          {/* Filter Section */}
-          <div className="space-y-8">
-            <div>
-              <h3 className="text-lg font-body font-semibold text-deep-space mb-4">Application Tier <span className="text-sm text-deep-space/60 font-normal">(Effort vs. Reward)</span></h3>
-              <div className="flex flex-wrap gap-4">
-                <Button variant="outline" className="rounded-full px-6 py-3 border-2 border-deep-space text-deep-space font-body">
-                  Tier 1: Startup-Friendly
-                </Button>
-                <Button variant="outline" className="rounded-full px-6 py-3 border-2 border-deep-space text-deep-space font-body">
-                  Tier 2: Mission-Aligned
-                </Button>
-                <Button variant="outline" className="rounded-full px-6 py-3 border-2 border-deep-space text-deep-space font-body">
-                  Tier 3: Federal R&D
-                </Button>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-lg font-body font-semibold text-deep-space mb-4">Key Criteria</h3>
-              <div className="flex flex-wrap gap-4">
-                <Button variant="outline" className="rounded-full px-6 py-3 border-2 border-deep-space text-deep-space font-body">
-                  🚀 Startup-Friendly
-                </Button>
-                <Button variant="outline" className="rounded-full px-6 py-3 border-2 border-deep-space text-deep-space font-body">
-                  📱 Tech Focus
-                </Button>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-lg font-body font-semibold text-deep-space mb-4">Geographic Scope</h3>
-              <div className="flex flex-wrap gap-4">
-                <Button variant="outline" className="rounded-full px-6 py-3 border-2 border-deep-space text-deep-space font-body">
-                  National
-                </Button>
-                <Button variant="outline" className="rounded-full px-6 py-3 border-2 border-deep-space text-deep-space font-body">
-                  Texas
-                </Button>
-                <Button variant="outline" className="rounded-full px-6 py-3 border-2 border-deep-space text-deep-space font-body">
-                  International
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* The Goods - Grant Results */}
-        <div className="mb-12">
-          <div className="flex justify-between items-center mb-8">
-            <h2 className="text-4xl font-headline text-deep-space font-bold">The Goods</h2>
-            <div className="bg-bubblegum-pink text-white px-6 py-2 rounded-full font-body font-semibold">
-              11 Results
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
-          {/* Grant Card 1 */}
-          <Card className="border-4 border-deep-space rounded-2xl overflow-hidden bg-white shadow-lg">
-            <CardHeader className="p-8">
-              <div className="flex justify-between items-start mb-4">
-                <div className="bg-voltage-blue text-white px-3 py-1 rounded font-body font-semibold text-sm">
-                  Tier 1
-                </div>
-                <div className="text-sm font-body text-deep-space/60">
-                  National
-                </div>
-              </div>
-              <CardTitle className="font-headline text-3xl text-deep-space mb-4 font-bold">
-                Amber Grant
-              </CardTitle>
-              <p className="text-sm font-body text-deep-space/60 mb-4">
-                by WomensNet
-              </p>
-              <div className="text-2xl font-headline text-electric-violet font-bold mb-6">
-                $10,000 - $35,000
-              </div>
-              <div className="flex flex-wrap gap-2 mb-8">
-                <span className="bg-gray-100 px-3 py-1 rounded-full text-sm font-body">
-                  🚀 Startup-Friendly
-                </span>
-                <span className="bg-gray-100 px-3 py-1 rounded-full text-sm font-body">
-                  📱 Tech Focus
-                </span>
-              </div>
-              <Button className="w-full bg-juicy-orange hover:bg-juicy-orange/90 text-white font-body font-semibold py-3 rounded-xl">
-                Get the Deets
-              </Button>
-            </CardHeader>
-          </Card>
-
-          {/* Grant Card 2 */}
-          <Card className="border-4 border-deep-space rounded-2xl overflow-hidden bg-white shadow-lg">
-            <CardHeader className="p-8">
-              <div className="flex justify-between items-start mb-4">
-                <div className="bg-bubblegum-pink text-white px-3 py-1 rounded font-body font-semibold text-sm">
-                  Tier 3
-                </div>
-                <div className="text-sm font-body text-deep-space/60">
-                  National
-                </div>
-              </div>
-              <CardTitle className="font-headline text-3xl text-deep-space mb-4 font-bold">
-                SBIR/STTR Programs
-              </CardTitle>
-              <p className="text-sm font-body text-deep-space/60 mb-4">
-                by U.S. Federal Agencies
-              </p>
-              <div className="text-2xl font-headline text-electric-violet font-bold mb-6">
-                $150,000 - $1,000,000
-              </div>
-              <div className="flex flex-wrap gap-2 mb-8">
-                <span className="bg-gray-100 px-3 py-1 rounded-full text-sm font-body">
-                  🚀 Startup-Friendly
-                </span>
-                <span className="bg-gray-100 px-3 py-1 rounded-full text-sm font-body">
-                  📱 Tech Focus
-                </span>
-              </div>
-              <Button className="w-full bg-juicy-orange hover:bg-juicy-orange/90 text-white font-body font-semibold py-3 rounded-xl">
-                Get the Deets
-              </Button>
-            </CardHeader>
-          </Card>
-
-          {/* Grant Card 3 */}
-          <Card className="border-4 border-deep-space rounded-2xl overflow-hidden bg-white shadow-lg">
-            <CardHeader className="p-8">
-              <div className="flex justify-between items-start mb-4">
-                <div className="bg-voltage-blue text-white px-3 py-1 rounded font-body font-semibold text-sm">
-                  Tier 1
-                </div>
-                <div className="text-sm font-body text-deep-space/60">
-                  State
-                </div>
-              </div>
-              <CardTitle className="font-headline text-3xl text-deep-space mb-4 font-bold">
-                StartHER Grant
-              </CardTitle>
-              <p className="text-sm font-body text-deep-space/60 mb-4">
-                by Center for Women Entrepreneurs (TWU)
-              </p>
-              <div className="text-2xl font-headline text-electric-violet font-bold mb-6">
-                $5,000 - $5,000
-              </div>
-              <div className="flex flex-wrap gap-2 mb-8">
-                <span className="bg-gray-100 px-3 py-1 rounded-full text-sm font-body">
-                  🚀 Startup-Friendly
-                </span>
-              </div>
-              <Button className="w-full bg-juicy-orange hover:bg-juicy-orange/90 text-white font-body font-semibold py-3 rounded-xl">
-                Get the Deets
-              </Button>
-            </CardHeader>
-          </Card>
-        </div>
-
-        {/* More Grant Cards Row */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
-          {/* Grant Card 4 */}
-          <Card className="border-4 border-deep-space rounded-2xl overflow-hidden bg-white shadow-lg">
-            <CardHeader className="p-8">
-              <div className="flex justify-between items-start mb-4">
-                <div className="bg-juicy-orange text-white px-3 py-1 rounded font-body font-semibold text-sm">
-                  Tier 2
-                </div>
-                <div className="text-sm font-body text-deep-space/60">
-                  International
-                </div>
-              </div>
-              <CardTitle className="font-headline text-3xl text-deep-space mb-4 font-bold">
-                Cartier Women's Initiative
-              </CardTitle>
-              <p className="text-sm font-body text-deep-space/60 mb-4">
-                by Cartier
-              </p>
-              <div className="text-2xl font-headline text-electric-violet font-bold mb-6">
-                $30,000 - $100,000
-              </div>
-              <div className="flex flex-wrap gap-2 mb-8">
-                <span className="bg-gray-100 px-3 py-1 rounded-full text-sm font-body">
-                  📱 Tech Focus
-                </span>
-              </div>
-              <Button className="w-full bg-juicy-orange hover:bg-juicy-orange/90 text-white font-body font-semibold py-3 rounded-xl">
-                Get the Deets
-              </Button>
-            </CardHeader>
-          </Card>
-
-          {/* Grant Card 5 */}
-          <Card className="border-4 border-deep-space rounded-2xl overflow-hidden bg-white shadow-lg">
-            <CardHeader className="p-8">
-              <div className="flex justify-between items-start mb-4">
-                <div className="bg-juicy-orange text-white px-3 py-1 rounded font-body font-semibold text-sm">
-                  Tier 2
-                </div>
-                <div className="text-sm font-body text-deep-space/60">
-                  National
-                </div>
-              </div>
-              <CardTitle className="font-headline text-3xl text-deep-space mb-4 font-bold">
-                She's Connected by AT&T
-              </CardTitle>
-              <p className="text-sm font-body text-deep-space/60 mb-4">
-                by AT&T
-              </p>
-              <div className="text-2xl font-headline text-electric-violet font-bold mb-6">
-                $50,000 - $50,000
-              </div>
-              <div className="flex flex-wrap gap-2 mb-8">
-                <span className="bg-gray-100 px-3 py-1 rounded-full text-sm font-body">
-                  🚀 Startup-Friendly
-                </span>
-              </div>
-              <Button className="w-full bg-juicy-orange hover:bg-juicy-orange/90 text-white font-body font-semibold py-3 rounded-xl">
-                Get the Deets
-              </Button>
-            </CardHeader>
-          </Card>
-
-          {/* Grant Card 6 */}
-          <Card className="border-4 border-deep-space rounded-2xl overflow-hidden bg-white shadow-lg">
-            <CardHeader className="p-8">
-              <div className="flex justify-between items-start mb-4">
-                <div className="bg-voltage-blue text-white px-3 py-1 rounded font-body font-semibold text-sm">
-                  Tier 1
-                </div>
-                <div className="text-sm font-body text-deep-space/60">
-                  National
-                </div>
-              </div>
-              <CardTitle className="font-headline text-3xl text-deep-space mb-4 font-bold">
-                IFundWomen Universal Database
-              </CardTitle>
-              <p className="text-sm font-body text-deep-space/60 mb-4">
-                by IFundWomen
-              </p>
-              <div className="text-2xl font-headline text-electric-violet font-bold mb-6">
-                $5,000 - $100,000
-              </div>
-              <div className="flex flex-wrap gap-2 mb-8">
-                <span className="bg-gray-100 px-3 py-1 rounded-full text-sm font-body">
-                  🚀 Startup-Friendly
-                </span>
-                <span className="bg-gray-100 px-3 py-1 rounded-full text-sm font-body">
-                  📱 Tech Focus
-                </span>
-              </div>
-              <Button className="w-full bg-juicy-orange hover:bg-juicy-orange/90 text-white font-body font-semibold py-3 rounded-xl">
-                Get the Deets
-              </Button>
-            </CardHeader>
-          </Card>
-        </div>
+          <Button 
+            size="lg" 
+            onClick={() => window.location.href = '/api/login'}
+            className="bg-gradient-to-r from-primary to-secondary hover:opacity-90 text-lg px-8 py-3"
+            data-testid="button-join-now"
+          >
+            Start Your Free Trial
+          </Button>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="bg-deep-space text-white py-12 mt-20">
+      <footer className="bg-neutral-800 text-white py-8 mt-16">
         <div className="max-w-7xl mx-auto px-6 text-center">
-          <div className="flex items-center justify-center space-x-3 mb-6">
+          <div className="flex items-center justify-center space-x-3 mb-4">
             <div className="w-6 h-6 bg-gradient-to-r from-primary to-secondary rounded-md flex items-center justify-center">
               <i className="fas fa-share-alt text-white text-xs"></i>
             </div>

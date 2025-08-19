@@ -27,6 +27,10 @@ export default function TopNavigation() {
   };
 
   const getUserDisplayName = () => {
+    if (user?.firstName && user?.lastName) {
+      return `${user.firstName} ${user.lastName}`;
+    }
+    if (user?.firstName) return user.firstName;
     if (user?.email) return user.email.split('@')[0];
     return 'User';
   };
@@ -36,10 +40,10 @@ export default function TopNavigation() {
       <div className="flex items-center space-x-4">
         {/* Logo */}
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-gradient-to-r from-voltage-blue to-juicy-orange rounded-xl flex items-center justify-center">
-            <i className="fas fa-share-alt text-white text-lg"></i>
+          <div className="w-8 h-8 bg-gradient-to-r from-hs-primary to-hs-secondary rounded-lg flex items-center justify-center">
+            <i className="fas fa-share-alt text-white text-sm"></i>
           </div>
-          <h1 className="text-2xl font-headline text-deep-space">HumanlySocial</h1>
+          <h1 className="text-xl font-bold text-neutral-800">HumanlySocial</h1>
         </div>
         
         {/* Organization Switcher */}
@@ -48,18 +52,18 @@ export default function TopNavigation() {
             <DropdownMenuTrigger asChild>
               <Button 
                 variant="ghost" 
-                className="flex items-center space-x-2 px-4 py-3 bg-off-white rounded-xl hover:bg-gray-100 transition-colors"
+                className="flex items-center space-x-2 px-3 py-2 bg-neutral-100 rounded-lg hover:bg-neutral-200 transition-colors"
                 data-testid="button-org-switcher"
               >
-                <div className="w-8 h-8 bg-voltage-blue rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm font-body font-semibold">
+                <div className="w-6 h-6 bg-hs-primary rounded-full flex items-center justify-center">
+                  <span className="text-white text-xs font-medium">
                     {currentOrganization ? getInitials(currentOrganization.name) : 'O'}
                   </span>
                 </div>
-                <span className="text-base font-body font-medium text-deep-space">
+                <span className="text-sm font-medium text-neutral-800">
                   {currentOrganization?.name || 'Select Organization'}
                 </span>
-                <i className="fas fa-chevron-down text-sm text-deep-space/60"></i>
+                <i className="fas fa-chevron-down text-xs text-neutral-600"></i>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-64">
@@ -99,11 +103,11 @@ export default function TopNavigation() {
         <Button 
           variant="ghost" 
           size="sm" 
-          className="relative p-3 text-deep-space/60 hover:text-voltage-blue transition-colors rounded-xl"
+          className="relative p-2 text-neutral-600 hover:text-neutral-800 transition-colors"
           data-testid="button-notifications"
         >
           <i className="fas fa-bell text-lg"></i>
-          <Badge className="absolute -top-1 -right-1 w-5 h-5 bg-juicy-orange text-white text-xs rounded-full flex items-center justify-center p-0">
+          <Badge className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center p-0">
             3
           </Badge>
         </Button>
@@ -117,19 +121,20 @@ export default function TopNavigation() {
               data-testid="button-user-menu"
             >
               <Avatar className="w-8 h-8">
-                <AvatarFallback className="bg-voltage-blue text-white text-sm font-body font-semibold">
+                <AvatarImage src={user?.profileImageUrl} alt={getUserDisplayName()} />
+                <AvatarFallback className="bg-hs-primary/20 text-hs-primary text-sm">
                   {getInitials(getUserDisplayName())}
                 </AvatarFallback>
               </Avatar>
               <div className="hidden md:block text-left">
-                <div className="text-sm font-body font-medium text-deep-space">
+                <div className="text-sm font-medium text-neutral-800">
                   {getUserDisplayName()}
                 </div>
-                <div className="text-xs font-body text-deep-space/60 capitalize">
+                <div className="text-xs text-neutral-600 capitalize">
                   {currentOrganization?.role || 'No Role'}
                 </div>
               </div>
-              <i className="fas fa-chevron-down text-xs text-deep-space/60"></i>
+              <i className="fas fa-chevron-down text-xs text-neutral-600"></i>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">

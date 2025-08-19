@@ -1,72 +1,54 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap');
-@import '@fontsource/poppins/400.css';
-@import '@fontsource/poppins/500.css';
-@import '@fontsource/poppins/600.css';
-@import '@fontsource/poppins/700.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  /* HumanlySocial Brand Colors - From Style Guide */
-  --voltage-blue: #52B2FF;
-  --juicy-orange: #FF6A00;
-  --electric-violet: #5D00FF;
-  --bubblegum-pink: #FF8AD8;
-  --off-white: #F8F5F2;
-  --deep-space: #1A1A1A;
-  
-  /* Updated color variables using HumanlySocial palette */
-  --background: #F8F5F2;
-  --foreground: #1A1A1A;
+  --background: hsl(249, 10%, 98%);
+  --foreground: hsl(220, 8.9%, 46.1%);
   --card: hsl(0, 0%, 100%);
-  --card-foreground: #1A1A1A;
+  --card-foreground: hsl(220, 8.9%, 46.1%);
   --popover: hsl(0, 0%, 100%);
-  --popover-foreground: #1A1A1A;
-  --primary: #52B2FF;
+  --popover-foreground: hsl(220, 8.9%, 46.1%);
+  --primary: hsl(245, 58%, 51%);
   --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: #FF6A00;
+  --secondary: hsl(262, 83%, 58%);
   --secondary-foreground: hsl(0, 0%, 100%);
   --muted: hsl(210, 40%, 96%);
   --muted-foreground: hsl(215.4, 16.3%, 46.9%);
-  --accent: #5D00FF;
+  --accent: hsl(142, 76%, 36%);
   --accent-foreground: hsl(0, 0%, 100%);
   --destructive: hsl(0, 84.2%, 60.2%);
   --destructive-foreground: hsl(0, 0%, 100%);
   --border: hsl(214.3, 31.8%, 91.4%);
   --input: hsl(214.3, 31.8%, 91.4%);
-  --ring: #52B2FF;
-  --chart-1: #52B2FF;
-  --chart-2: #FF6A00;
-  --chart-3: #5D00FF;
-  --chart-4: #FF8AD8;
+  --ring: hsl(245, 58%, 51%);
+  --chart-1: hsl(245, 58%, 51%);
+  --chart-2: hsl(142, 76%, 36%);
+  --chart-3: hsl(38, 92%, 50%);
+  --chart-4: hsl(43, 74%, 66%);
   --chart-5: hsl(27, 87%, 67%);
   --sidebar: hsl(0, 0%, 100%);
-  --sidebar-foreground: #1A1A1A;
-  --sidebar-primary: #52B2FF;
+  --sidebar-foreground: hsl(220, 8.9%, 46.1%);
+  --sidebar-primary: hsl(245, 58%, 51%);
   --sidebar-primary-foreground: hsl(0, 0%, 100%);
   --sidebar-accent: hsl(210, 40%, 96%);
-  --sidebar-accent-foreground: #52B2FF;
+  --sidebar-accent-foreground: hsl(245, 58%, 51%);
   --sidebar-border: hsl(214.3, 31.8%, 91.4%);
-  --sidebar-ring: #52B2FF;
-  
-  /* Typography - From Style Guide */
-  --font-headline: 'Titan One', system-ui, sans-serif;
-  --font-body: 'Poppins', system-ui, sans-serif;
-  --font-sans: 'Poppins', system-ui, sans-serif;
+  --sidebar-ring: hsl(245, 58%, 51%);
+  --font-sans: 'Inter', system-ui, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
-  --radius: 0.75rem;
+  --radius: 0.5rem;
   
-  /* Legacy HumanlySocial variables for backward compatibility */
-  --hs-primary: #52B2FF;
-  --hs-secondary: #FF6A00;
-  --hs-accent: #5D00FF;
-  --hs-neutral-50: #F8F5F2;
+  /* Custom color variables for HumanlySocial */
+  --hs-primary: hsl(245, 58%, 51%);
+  --hs-secondary: hsl(262, 83%, 58%);
+  --hs-accent: hsl(142, 76%, 36%);
+  --hs-neutral-50: hsl(249, 10%, 98%);
   --hs-neutral-100: hsl(243, 8%, 95%);
-  --hs-neutral-800: #1A1A1A;
-  --hs-neutral-900: #1A1A1A;
+  --hs-neutral-800: hsl(220, 13%, 18%);
+  --hs-neutral-900: hsl(224, 15%, 7%);
 }
 
 .dark {
@@ -110,54 +92,17 @@
   }
 
   body {
-    @apply font-body antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-background text-foreground;
   }
   
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline;
+    @apply font-inter;
   }
 }
 
 @layer utilities {
-  .font-headline {
-    font-family: 'Titan One', system-ui, sans-serif;
-  }
-  
-  .font-body {
-    font-family: 'Poppins', system-ui, sans-serif;
-  }
-  
   .font-inter {
     font-family: 'Inter', system-ui, sans-serif;
-  }
-  
-  /* HumanlySocial brand utilities */
-  .text-voltage-blue {
-    color: var(--voltage-blue);
-  }
-  
-  .text-juicy-orange {
-    color: var(--juicy-orange);
-  }
-  
-  .text-electric-violet {
-    color: var(--electric-violet);
-  }
-  
-  .bg-voltage-blue {
-    background-color: var(--voltage-blue);
-  }
-  
-  .bg-juicy-orange {
-    background-color: var(--juicy-orange);
-  }
-  
-  .bg-electric-violet {
-    background-color: var(--electric-violet);
-  }
-  
-  .bg-bubblegum-pink {
-    background-color: var(--bubblegum-pink);
   }
 }
 

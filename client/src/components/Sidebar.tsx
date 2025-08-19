@@ -79,10 +79,10 @@ export default function Sidebar() {
           variant="ghost"
           size="sm"
           onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-          className="w-full flex justify-center p-3 rounded-xl hover:bg-voltage-blue/10"
+          className="w-full flex justify-center"
           data-testid="button-toggle-sidebar"
         >
-          <i className={`fas fa-${sidebarCollapsed ? 'expand-arrows-alt' : 'compress-arrows-alt'} text-voltage-blue`}></i>
+          <i className={`fas fa-${sidebarCollapsed ? 'expand-arrows-alt' : 'compress-arrows-alt'}`}></i>
         </Button>
       </div>
 
@@ -91,19 +91,19 @@ export default function Sidebar() {
         {navigationItems.map((item) => (
           <Link key={item.id} href={item.path}>
             <div
-              className={`flex items-center space-x-3 px-4 py-3 rounded-xl transition-all group cursor-pointer ${
+              className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors group cursor-pointer ${
                 isActive(item.path)
-                  ? 'bg-gradient-to-r from-voltage-blue to-juicy-orange text-white shadow-lg transform scale-105'
-                  : 'text-deep-space/70 hover:bg-voltage-blue/10 hover:text-voltage-blue'
+                  ? 'bg-hs-primary text-white'
+                  : 'text-neutral-700 hover:bg-neutral-100'
               }`}
               data-testid={`nav-${item.id}`}
             >
               <i className={`${item.icon} ${sidebarCollapsed ? 'text-base' : ''}`}></i>
               {!sidebarCollapsed && (
                 <>
-                  <span className="font-body font-medium flex-1">{item.label}</span>
+                  <span className="font-medium flex-1">{item.label}</span>
                   {item.badge && (
-                    <Badge className="bg-juicy-orange text-white text-xs px-2 py-1 rounded-full">
+                    <Badge className="bg-red-500 text-white text-xs px-2 py-1 rounded-full">
                       {item.badge}
                     </Badge>
                   )}

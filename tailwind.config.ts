@@ -61,21 +61,15 @@ export default {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
-        // HumanlySocial brand colors from style guide
-        'voltage-blue': '#52B2FF',
-        'juicy-orange': '#FF6A00',
-        'electric-violet': '#5D00FF',
-        'bubblegum-pink': '#FF8AD8',
-        'off-white': '#F8F5F2',
-        'deep-space': '#1A1A1A',
-        'hs-primary': '#52B2FF',
-        'hs-secondary': '#FF6A00',
-        'hs-accent': '#5D00FF',
+        // HumanlySocial brand colors
+        'hs-primary': '#6366F1',
+        'hs-secondary': '#8B5CF6',
+        'hs-accent': '#10B981',
         'hs-neutral': {
-          50: '#F8F5F2',
+          50: '#F9FAFB',
           100: '#F3F4F6',
-          800: '#1A1A1A',
-          900: '#1A1A1A'
+          800: '#1F2937',
+          900: '#111827'
         }
       },
       fontFamily: {
@@ -83,8 +77,6 @@ export default {
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
         inter: ['Inter', 'system-ui', 'sans-serif'],
-        headline: ['Playfair Display', 'serif'],
-        body: ['Poppins', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         "accordion-down": {
