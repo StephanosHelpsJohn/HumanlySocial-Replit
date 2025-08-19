@@ -47,21 +47,21 @@ export default function Dashboard() {
   return (
     <div className="space-y-8">
       {/* Dashboard Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between bg-gradient-to-r from-voltage-blue to-juicy-orange rounded-2xl p-8 text-white">
         <div>
-          <h2 className="text-2xl font-bold text-neutral-800" data-testid="text-dashboard-title">
-            Analytics Dashboard
+          <h2 className="text-4xl font-headline text-white mb-2" data-testid="text-dashboard-title">
+            Your brand's having a moment
           </h2>
-          <p className="text-neutral-600 mt-1" data-testid="text-dashboard-description">
-            Monitor your Instagram performance and engagement
+          <p className="text-xl font-body text-white/90" data-testid="text-dashboard-description">
+            Low-key obsessed with these numbers. Here's what's working.
           </p>
         </div>
         <div className="flex items-center space-x-4">
-          <div className="text-sm text-neutral-600">
+          <div className="text-sm font-body text-white/80">
             Last sync: <span className="font-medium" data-testid="text-last-sync">2 hours ago</span>
           </div>
           <Button 
-            className="bg-primary text-white hover:bg-primary/90"
+            className="bg-white text-voltage-blue hover:bg-gray-50 font-body font-semibold rounded-xl px-6 py-3"
             data-testid="button-refresh-data"
           >
             <i className="fas fa-sync-alt mr-2"></i>
@@ -84,17 +84,17 @@ export default function Dashboard() {
       </div>
 
       {/* Creator Finder Section */}
-      <Card className="shadow-sm border border-gray-200">
-        <CardHeader>
+      <Card className="shadow-xl border-0 rounded-2xl overflow-hidden">
+        <CardHeader className="bg-gradient-to-r from-electric-violet/10 to-bubblegum-pink/10 border-b border-electric-violet/20">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle data-testid="text-creator-section-title">UGC Creator Finder</CardTitle>
-              <p className="text-sm text-neutral-600 mt-1" data-testid="text-creator-section-description">
-                Find and connect with content creators in your area
+              <CardTitle className="text-2xl font-headline text-deep-space" data-testid="text-creator-section-title">Creator connections</CardTitle>
+              <p className="text-lg font-body text-deep-space/70 mt-2" data-testid="text-creator-section-description">
+                Don't be a stranger. Connect with creators who get your vibe.
               </p>
             </div>
             <Button 
-              className="bg-primary text-white hover:bg-primary/90"
+              className="bg-electric-violet text-white hover:bg-electric-violet/90 font-body font-semibold rounded-xl px-6 py-3"
               data-testid="button-view-all-creators"
             >
               View All Creators
