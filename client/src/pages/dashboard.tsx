@@ -41,45 +41,47 @@ export default function Dashboard() {
     );
   }
 
-  const featuredCreators = creators?.slice(0, 3) || [];
-  const recentChats = chats?.slice(0, 3) || [];
+  const featuredCreators = (creators as any[])?.slice(0, 3) || [];
+  const recentChats = (chats as any[])?.slice(0, 3) || [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10 p-6 bg-off-white min-h-screen">
       {/* Dashboard Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-neutral-800" data-testid="text-dashboard-title">
-            Analytics Dashboard
+        <div className="bg-gradient-primary p-6 rounded-3xl border-4 border-deep-space shadow-lg">
+          <h2 className="text-4xl font-hero text-white mb-2 text-outline" data-testid="text-dashboard-title">
+            Dashboard Vibes
           </h2>
-          <p className="text-neutral-600 mt-1" data-testid="text-dashboard-description">
-            Monitor your Instagram performance and engagement
+          <p className="text-lg font-body text-white font-medium" data-testid="text-dashboard-description">
+            Your Instagram performance, but make it exciting
           </p>
         </div>
-        <div className="flex items-center space-x-4">
-          <div className="text-sm text-neutral-600">
-            Last sync: <span className="font-medium" data-testid="text-last-sync">2 hours ago</span>
+        <div className="flex items-center space-x-6">
+          <div className="bg-white px-4 py-3 rounded-2xl border-3 border-deep-space shadow-md">
+            <div className="text-sm font-body text-deep-space/60">
+              Last sync: <span className="font-semibold text-deep-space" data-testid="text-last-sync">2 hours ago</span>
+            </div>
           </div>
           <Button 
-            className="bg-primary text-white hover:bg-primary/90"
+            className="bg-juicy-orange hover:bg-electric-violet text-white font-hero text-lg px-8 py-4 rounded-2xl border-3 border-deep-space shadow-lg hover:shadow-xl transition-all duration-300 hover:transform hover:-translate-y-1"
             data-testid="button-refresh-data"
           >
             <i className="fas fa-sync-alt mr-2"></i>
-            Refresh Data
+            REFRESH THE VIBES
           </Button>
         </div>
       </div>
 
       {/* Metrics Overview */}
-      <MetricsOverview metrics={metrics?.latest} />
+      <MetricsOverview metrics={(metrics as any)?.latest} />
 
       {/* Charts and Insights */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <EngagementChart data={metrics?.metrics} />
+          <EngagementChart data={(metrics as any)?.metrics} />
         </div>
         <div>
-          <AIInsights reports={aiReports} />
+          <AIInsights reports={aiReports as any} />
         </div>
       </div>
 

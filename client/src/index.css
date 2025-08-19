@@ -1,89 +1,102 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Titan+One&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: hsl(249, 10%, 98%);
-  --foreground: hsl(220, 8.9%, 46.1%);
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(220, 8.9%, 46.1%);
-  --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(220, 8.9%, 46.1%);
-  --primary: hsl(245, 58%, 51%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(262, 83%, 58%);
-  --secondary-foreground: hsl(0, 0%, 100%);
-  --muted: hsl(210, 40%, 96%);
-  --muted-foreground: hsl(215.4, 16.3%, 46.9%);
-  --accent: hsl(142, 76%, 36%);
-  --accent-foreground: hsl(0, 0%, 100%);
-  --destructive: hsl(0, 84.2%, 60.2%);
-  --destructive-foreground: hsl(0, 0%, 100%);
-  --border: hsl(214.3, 31.8%, 91.4%);
-  --input: hsl(214.3, 31.8%, 91.4%);
-  --ring: hsl(245, 58%, 51%);
-  --chart-1: hsl(245, 58%, 51%);
-  --chart-2: hsl(142, 76%, 36%);
-  --chart-3: hsl(38, 92%, 50%);
-  --chart-4: hsl(43, 74%, 66%);
-  --chart-5: hsl(27, 87%, 67%);
-  --sidebar: hsl(0, 0%, 100%);
-  --sidebar-foreground: hsl(220, 8.9%, 46.1%);
-  --sidebar-primary: hsl(245, 58%, 51%);
-  --sidebar-primary-foreground: hsl(0, 0%, 100%);
-  --sidebar-accent: hsl(210, 40%, 96%);
-  --sidebar-accent-foreground: hsl(245, 58%, 51%);
-  --sidebar-border: hsl(214.3, 31.8%, 91.4%);
-  --sidebar-ring: hsl(245, 58%, 51%);
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
-  --radius: 0.5rem;
+  /* Humanly Social Brand Colors - Maximum Impact Palette */
+  --voltage-blue: #52B2FF;
+  --juicy-orange: #FF6A00;
+  --electric-violet: #5D00FF;
+  --bubblegum-pink: #FF8AD8;
+  --off-white: #F8F5F2;
+  --deep-space: #1A1A1A;
   
-  /* Custom color variables for HumanlySocial */
-  --hs-primary: hsl(245, 58%, 51%);
-  --hs-secondary: hsl(262, 83%, 58%);
-  --hs-accent: hsl(142, 76%, 36%);
-  --hs-neutral-50: hsl(249, 10%, 98%);
-  --hs-neutral-100: hsl(243, 8%, 95%);
-  --hs-neutral-800: hsl(220, 13%, 18%);
-  --hs-neutral-900: hsl(224, 15%, 7%);
+  /* HumanlySocial Brand Colors */
+  --hs-primary: #52B2FF; /* Voltage Blue */
+  --hs-secondary: #FF6A00; /* Juicy Orange */
+  --hs-accent: #5D00FF; /* Electric Violet */
+  --hs-pink: #FF8AD8; /* Bubblegum Pink */
+  --hs-neutral: #6B7280; /* Gray */
+  --hs-surface: #F8F5F2; /* Off White */
+  --hs-text: #1A1A1A; /* Deep Space */
+  
+  /* shadcn/ui variables updated with Humanly Social colors */
+  --background: 32 14% 97%; /* Off-white */
+  --foreground: 0 0% 10%; /* Deep Space */
+  --card: 32 14% 97%;
+  --card-foreground: 0 0% 10%;
+  --popover: 32 14% 97%;
+  --popover-foreground: 0 0% 10%;
+  --primary: 209 100% 66%; /* Voltage Blue */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 22 100% 50%; /* Juicy Orange */
+  --secondary-foreground: 0 0% 100%;
+  --muted: 32 14% 94%;
+  --muted-foreground: 0 0% 45%;
+  --accent: 257 100% 50%; /* Electric Violet */
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 32 14% 91%;
+  --input: 32 14% 91%;
+  --ring: 209 100% 66%;
+  --chart-1: 209 100% 66%; /* Voltage Blue */
+  --chart-2: 22 100% 50%; /* Juicy Orange */
+  --chart-3: 257 100% 50%; /* Electric Violet */
+  --chart-4: 320 100% 76%; /* Bubblegum Pink */
+  --chart-5: 0 0% 10%; /* Deep Space */
+  --radius: 1rem; /* More rounded for bubbly feel */
+  
+  --sidebar: 32 14% 97%;
+  --sidebar-foreground: 0 0% 10%;
+  --sidebar-primary: 209 100% 66%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 32 14% 94%;
+  --sidebar-accent-foreground: 209 100% 66%;
+  --sidebar-border: 32 14% 91%;
+  --sidebar-ring: 209 100% 66%;
+  
+  --font-sans: 'Poppins', system-ui, sans-serif;
+  --font-serif: 'Titan One', cursive;
+  --font-mono: Menlo, monospace;
 }
 
 .dark {
-  --background: hsl(224, 15%, 7%);
-  --foreground: hsl(213, 31%, 91%);
-  --card: hsl(220, 13%, 18%);
-  --card-foreground: hsl(213, 31%, 91%);
-  --popover: hsl(224, 15%, 7%);
-  --popover-foreground: hsl(213, 31%, 91%);
-  --primary: hsl(245, 58%, 51%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(215, 27.9%, 16.9%);
-  --secondary-foreground: hsl(210, 40%, 98%);
-  --muted: hsl(215, 27.9%, 16.9%);
-  --muted-foreground: hsl(217.9, 10.6%, 64.9%);
-  --accent: hsl(142, 76%, 36%);
-  --accent-foreground: hsl(0, 0%, 100%);
-  --destructive: hsl(0, 62.8%, 30.6%);
-  --destructive-foreground: hsl(0, 85.7%, 97.3%);
-  --border: hsl(215, 27.9%, 16.9%);
-  --input: hsl(215, 27.9%, 16.9%);
-  --ring: hsl(245, 58%, 51%);
-  --chart-1: hsl(220, 70%, 50%);
-  --chart-2: hsl(160, 60%, 45%);
-  --chart-3: hsl(30, 80%, 55%);
-  --chart-4: hsl(280, 65%, 60%);
-  --chart-5: hsl(340, 75%, 55%);
-  --sidebar: hsl(220, 13%, 18%);
-  --sidebar-foreground: hsl(213, 31%, 91%);
-  --sidebar-primary: hsl(245, 58%, 51%);
-  --sidebar-primary-foreground: hsl(0, 0%, 100%);
-  --sidebar-accent: hsl(215, 27.9%, 16.9%);
-  --sidebar-accent-foreground: hsl(245, 58%, 51%);
-  --sidebar-border: hsl(215, 27.9%, 16.9%);
-  --sidebar-ring: hsl(245, 58%, 51%);
+  --background: 0 0% 10%; /* Deep Space */
+  --foreground: 32 14% 97%; /* Off White */
+  --card: 0 0% 10%;
+  --card-foreground: 32 14% 97%;
+  --popover: 0 0% 10%;
+  --popover-foreground: 32 14% 97%;
+  --primary: 209 100% 66%; /* Voltage Blue */
+  --primary-foreground: 0 0% 10%;
+  --secondary: 22 100% 50%; /* Juicy Orange */
+  --secondary-foreground: 0 0% 10%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 32 14% 65%;
+  --accent: 257 100% 50%; /* Electric Violet */
+  --accent-foreground: 32 14% 97%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 32 14% 97%;
+  --border: 0 0% 15%;
+  --input: 0 0% 15%;
+  --ring: 209 100% 66%;
+  --chart-1: 209 100% 66%;
+  --chart-2: 22 100% 50%;
+  --chart-3: 257 100% 50%;
+  --chart-4: 320 100% 76%;
+  --chart-5: 32 14% 97%;
+  
+  --sidebar: 0 0% 10%;
+  --sidebar-foreground: 32 14% 97%;
+  --sidebar-primary: 209 100% 66%;
+  --sidebar-primary-foreground: 0 0% 10%;
+  --sidebar-accent: 0 0% 15%;
+  --sidebar-accent-foreground: 209 100% 66%;
+  --sidebar-border: 0 0% 15%;
+  --sidebar-ring: 209 100% 66%;
 }
 
 @layer base {
@@ -96,21 +109,152 @@
   }
   
   h1, h2, h3, h4, h5, h6 {
-    @apply font-inter;
+    @apply font-headline;
   }
 }
 
 @layer utilities {
-  .font-inter {
-    font-family: 'Inter', system-ui, sans-serif;
+  /* Typography Classes - Humanly Social Style */
+  .font-hero {
+    font-family: 'Titan One', cursive;
+    font-weight: 400;
+  }
+
+  .font-headline {
+    font-family: 'Titan One', cursive;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .font-body {
+    font-family: 'Poppins', sans-serif;
+  }
+
+  /* Custom brand classes */
+  .bg-voltage-blue { background-color: var(--voltage-blue); }
+  .bg-juicy-orange { background-color: var(--juicy-orange); }
+  .bg-electric-violet { background-color: var(--electric-violet); }
+  .bg-bubblegum-pink { background-color: var(--bubblegum-pink); }
+  .bg-off-white { background-color: var(--off-white); }
+  .bg-deep-space { background-color: var(--deep-space); }
+
+  .text-voltage-blue { color: var(--voltage-blue); }
+  .text-juicy-orange { color: var(--juicy-orange); }
+  .text-electric-violet { color: var(--electric-violet); }
+  .text-bubblegum-pink { color: var(--bubblegum-pink); }
+  .text-off-white { color: var(--off-white); }
+  .text-deep-space { color: var(--deep-space); }
+
+  .border-voltage-blue { border-color: var(--voltage-blue); }
+  .border-juicy-orange { border-color: var(--juicy-orange); }
+  .border-electric-violet { border-color: var(--electric-violet); }
+  .border-bubblegum-pink { border-color: var(--bubblegum-pink); }
+
+  /* Humanly Social button styles */
+  .btn-primary {
+    background-color: var(--juicy-orange);
+    color: white;
+    border-radius: 1rem;
+    font-family: 'Titan One', cursive;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--electric-violet);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 106, 0, 0.3);
+  }
+
+  .btn-secondary {
+    background-color: var(--voltage-blue);
+    color: white;
+    border-radius: 1rem;
+    font-family: 'Titan One', cursive;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: all 0.2s ease;
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--electric-violet);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(82, 178, 255, 0.3);
+  }
+
+  /* Gradient backgrounds for maximum impact */
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, var(--voltage-blue) 0%, var(--electric-violet) 100%);
+  }
+
+  .bg-gradient-secondary {
+    background: linear-gradient(135deg, var(--juicy-orange) 0%, var(--bubblegum-pink) 100%);
+  }
+
+  .bg-gradient-clash {
+    background: linear-gradient(45deg, var(--voltage-blue) 0%, var(--juicy-orange) 50%, var(--electric-violet) 100%);
+  }
+
+  /* Animated gradients for hero sections */
+  .bg-animated-gradient {
+    background: linear-gradient(-45deg, var(--voltage-blue), var(--juicy-orange), var(--electric-violet), var(--bubblegum-pink));
+    background-size: 400% 400%;
+    animation: gradientShift 6s ease infinite;
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Card styling with Humanly Social vibes */
+  .card-humanly {
+    background: white;
+    border-radius: 1.5rem;
+    border: 3px solid var(--deep-space);
+    box-shadow: 8px 8px 0px var(--voltage-blue);
+    transition: all 0.3s ease;
+  }
+
+  .card-humanly:hover {
+    transform: translateY(-4px);
+    box-shadow: 12px 12px 0px var(--juicy-orange);
+  }
+
+  /* Fun hover effects */
+  .hover-bounce:hover {
+    animation: bounce 0.6s ease;
+  }
+
+  @keyframes bounce {
+    0%, 20%, 60%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    80% { transform: translateY(-5px); }
+  }
+
+  /* Text outline effect for headlines */
+  .text-outline {
+    text-shadow: 
+      -2px -2px 0 var(--deep-space),
+      2px -2px 0 var(--deep-space),
+      -2px 2px 0 var(--deep-space),
+      2px 2px 0 var(--deep-space);
   }
 }
 
 /* Uppy styles override */
 .uppy-Dashboard-inner {
-  border-radius: 0.5rem;
+  border-radius: 1rem;
+  border: 3px solid var(--deep-space);
 }
 
 .uppy-Dashboard-AddFiles {
-  border-radius: 0.5rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, var(--voltage-blue), var(--juicy-orange));
+  color: white;
+  font-family: 'Titan One', cursive;
 }
