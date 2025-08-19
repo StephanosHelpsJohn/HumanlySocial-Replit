@@ -12,6 +12,7 @@ import Media from "@/pages/media";
 import Admin from "@/pages/admin";
 import NotFound from "@/pages/not-found";
 import Layout from "@/components/Layout";
+import { StyleDemoPage } from "@/pages/style-demo";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -35,6 +36,7 @@ function Router() {
           <Route path="/messages" component={Messages} />
           <Route path="/media" component={Media} />
           <Route path="/admin" component={Admin} />
+          <Route path="/style-demo" component={StyleDemoPage} />
         </Layout>
       )}
       <Route component={NotFound} />

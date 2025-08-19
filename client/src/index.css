@@ -246,6 +246,133 @@
   }
 }
 
+/* Humanly Social Tile Cards - Style Guide Implementation */
+.hs-tile {
+  background: white;
+  border: 4px solid var(--deep-space);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 4px 4px 0px var(--deep-space);
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.hs-tile:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px var(--deep-space);
+}
+
+.hs-tile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.hs-tier-badge {
+  background: var(--voltage-blue);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 2px solid var(--deep-space);
+}
+
+.hs-tier-badge.tier-2 {
+  background: var(--bubblegum-pink);
+  color: var(--deep-space);
+}
+
+.hs-tier-badge.tier-3 {
+  background: var(--electric-violet);
+  color: white;
+}
+
+.hs-scope-badge {
+  background: #E5E5E5;
+  color: var(--deep-space);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 2px solid var(--deep-space);
+}
+
+.hs-tile-title {
+  font-family: 'Titan One', cursive;
+  font-size: 24px;
+  color: var(--deep-space);
+  margin: 12px 0 8px 0;
+  line-height: 1.2;
+}
+
+.hs-tile-subtitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 16px;
+}
+
+.hs-price {
+  font-family: 'Titan One', cursive;
+  font-size: 20px;
+  color: var(--electric-violet);
+  margin: 16px 0;
+  font-weight: 400;
+}
+
+.hs-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.hs-tag {
+  background: #F0F0F0;
+  color: var(--deep-space);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 2px solid var(--deep-space);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hs-tag.startup-friendly {
+  background: #FFE5E5;
+  color: var(--deep-space);
+}
+
+.hs-tag.tech-focus {
+  background: #E5F3FF;
+  color: var(--deep-space);
+}
+
+.hs-cta-button {
+  width: 100%;
+  background: var(--juicy-orange);
+  color: white;
+  border: 3px solid var(--deep-space);
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-family: 'Titan One', cursive;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: none;
+}
+
+.hs-cta-button:hover {
+  background: #FF5500;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px var(--deep-space);
+}
+
 /* Uppy styles override */
 .uppy-Dashboard-inner {
   border-radius: 1rem;

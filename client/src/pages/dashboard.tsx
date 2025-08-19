@@ -143,18 +143,51 @@ export default function Dashboard() {
             </Button>
           </div>
 
-          {/* Creator Grid */}
+          {/* Creator Grid - Demo Tiles */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {featuredCreators.length > 0 ? (
-              featuredCreators.map((creator) => (
-                <CreatorCard key={creator.id} creator={creator} />
-              ))
-            ) : (
-              <div className="col-span-3 text-center py-8" data-testid="text-no-creators">
-                <i className="fas fa-users text-4xl text-neutral-300 mb-4"></i>
-                <p className="text-neutral-600">No creators found. Try adjusting your search filters.</p>
+            <div className="hs-tile">
+              <div className="hs-tile-header">
+                <div className="hs-tier-badge">Tier 1</div>
+                <div className="hs-scope-badge">National</div>
               </div>
-            )}
+              <h3 className="hs-tile-title">Sarah Chen</h3>
+              <p className="hs-tile-subtitle">by Fashion Forward Studios</p>
+              <div className="hs-price">$5,000 - $15,000</div>
+              <div className="hs-tags">
+                <span className="hs-tag startup-friendly">🚀 Creator-Friendly</span>
+                <span className="hs-tag tech-focus">📱 Social Media</span>
+              </div>
+              <button className="hs-cta-button">Get the Deets</button>
+            </div>
+            
+            <div className="hs-tile" style={{borderColor: 'var(--electric-violet)'}}>
+              <div className="hs-tile-header">
+                <div className="hs-tier-badge tier-3">Tier 3</div>
+                <div className="hs-scope-badge">International</div>
+              </div>
+              <h3 className="hs-tile-title">Marcus Rivera</h3>
+              <p className="hs-tile-subtitle">by Global Content Collective</p>
+              <div className="hs-price">$50,000 - $200,000</div>
+              <div className="hs-tags">
+                <span className="hs-tag startup-friendly">🚀 Creator-Friendly</span>
+                <span className="hs-tag tech-focus">🎥 Video Production</span>
+              </div>
+              <button className="hs-cta-button">Get the Deets</button>
+            </div>
+            
+            <div className="hs-tile">
+              <div className="hs-tile-header">
+                <div className="hs-tier-badge tier-2">Tier 2</div>
+                <div className="hs-scope-badge">National</div>
+              </div>
+              <h3 className="hs-tile-title">Alex Thompson</h3>
+              <p className="hs-tile-subtitle">by Creative Commons Agency</p>
+              <div className="hs-price">$15,000 - $45,000</div>
+              <div className="hs-tags">
+                <span className="hs-tag tech-focus">📸 Photography</span>
+              </div>
+              <button className="hs-cta-button">Get the Deets</button>
+            </div>
           </div>
         </CardContent>
       </Card>
