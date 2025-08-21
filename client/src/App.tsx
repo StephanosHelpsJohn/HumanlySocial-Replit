@@ -10,6 +10,8 @@ import Creators from "@/pages/creators";
 import Messages from "@/pages/messages";
 import Media from "@/pages/media";
 import Admin from "@/pages/admin";
+import Instagram from "@/pages/instagram";
+import InstagramConnected from "@/pages/instagram-connected";
 import NotFound from "@/pages/not-found";
 import Layout from "@/components/Layout";
 import { StyleDemoPage } from "@/pages/style-demo";
@@ -36,11 +38,13 @@ function Router() {
           <Route path="/creators" component={Creators} />
           <Route path="/messages" component={Messages} />
           <Route path="/media" component={Media} />
+          <Route path="/instagram" component={Instagram} />
           <Route path="/admin" component={Admin} />
           <Route path="/content-strategy" component={ContentStrategyPage} />
           <Route path="/style-demo" component={StyleDemoPage} />
         </Layout>
       )}
+      <Route path="/instagram-connected" component={InstagramConnected} />
       <Route component={NotFound} />
     </Switch>
   );

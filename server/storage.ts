@@ -422,17 +422,21 @@ export class DatabaseStorage implements IStorage {
 
   // Analytics operations
   async getAnalyticsMetrics(orgId: string, startDate?: Date, endDate?: Date): Promise<AnalyticsMetric[]> {
-    let query = db.select().from(analyticsMetrics).where(eq(analyticsMetrics.organizationId, orgId));
+    let conditions = [eq(analyticsMetrics.organizationId, orgId)];
 
     if (startDate) {
-      query = query.where(sql`${analyticsMetrics.date} >= ${startDate}`);
+      conditions.push(sql`${analyticsMetrics.date} >= ${startDate}`);
     }
 
     if (endDate) {
-      query = query.where(sql`${analyticsMetrics.date} <= ${endDate}`);
+      conditions.push(sql`${analyticsMetrics.date} <= ${endDate}`);
     }
 
-    return await query.orderBy(desc(analyticsMetrics.date));
+    return await db
+      .select()
+      .from(analyticsMetrics)
+      .where(and(...conditions))
+      .orderBy(desc(analyticsMetrics.date));
   }
 
   async createAnalyticsMetric(metric: InsertAnalyticsMetric): Promise<AnalyticsMetric> {

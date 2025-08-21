@@ -2,15 +2,29 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupInstagramAuth } from "./instagramAuth";
+import { InstagramApiService } from "./instagramApi";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { ObjectPermission } from "./objectAcl";
 import { Server as SocketIOServer } from "socket.io";
-import { insertCreatorSchema, insertMessageSchema, insertMediaAssetSchema, insertPostSchema } from "@shared/schema";
+import { insertCreatorSchema, insertMessageSchema, insertMediaAssetSchema, insertPostSchema, insertInstagramAccountSchema } from "@shared/schema";
 import { seedDummyData } from "./seedData";
+import multer from "multer";
+import sharp from "sharp";
+import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
+  
+  // Instagram OAuth setup
+  await setupInstagramAuth(app);
+  
+  // File upload middleware
+  const upload = multer({ 
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 50 * 1024 * 1024 } // 50MB limit
+  });
 
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
@@ -428,21 +442,217 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const post = await storage.createPost(postData);
 
-      // Mock Instagram posting for MVP
-      if (req.body.publishNow) {
-        setTimeout(async () => {
-          await storage.updatePost(post.id, {
-            status: 'published',
-            publishedAt: new Date(),
-            igPostId: `mock_${Date.now()}`
-          });
-        }, 2000);
+      // Real Instagram posting
+      if (req.body.publishNow && req.body.instagramAccountId) {
+        try {
+          const instagramAccount = await storage.getInstagramAccount(req.body.instagramAccountId);
+          if (instagramAccount && instagramAccount.isActive && instagramAccount.accessToken) {
+            // Validate token before posting
+            const isValidToken = await InstagramApiService.validateAccessToken(instagramAccount.accessToken);
+            if (isValidToken && req.body.mediaAssets && req.body.mediaAssets.length > 0) {
+              // Get the first media asset URL for posting
+              const mediaAsset = await storage.getMediaAsset(req.body.mediaAssets[0]);
+              if (mediaAsset) {
+                // Post to Instagram
+                setTimeout(async () => {
+                  try {
+                    const igPostId = await InstagramApiService.postImage(
+                      instagramAccount.accessToken!,
+                      mediaAsset.url,
+                      req.body.caption
+                    );
+                    await storage.updatePost(post.id, {
+                      status: 'published',
+                      publishedAt: new Date(),
+                      igPostId
+                    });
+                  } catch (error) {
+                    console.error('Error posting to Instagram:', error);
+                    await storage.updatePost(post.id, {
+                      status: 'failed'
+                    });
+                  }
+                }, 1000);
+              }
+            } else {
+              await storage.updatePost(post.id, { status: 'failed' });
+            }
+          } else {
+            await storage.updatePost(post.id, { status: 'failed' });
+          }
+        } catch (error) {
+          console.error('Error processing Instagram post:', error);
+          await storage.updatePost(post.id, { status: 'failed' });
+        }
       }
 
       res.json(post);
     } catch (error) {
       console.error("Error creating post:", error);
       res.status(500).json({ message: "Failed to create post" });
+    }
+  });
+
+  // Instagram accounts routes
+  app.get('/api/instagram-accounts/:orgId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { orgId } = req.params;
+
+      // Check access
+      const userOrg = await storage.getUserOrganization(userId, orgId);
+      if (!userOrg) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const accounts = await storage.getInstagramAccountsByOrganization(orgId);
+      // Don't send access tokens to frontend
+      const sanitizedAccounts = accounts.map(account => ({
+        ...account,
+        accessToken: account.accessToken ? '***' : undefined
+      }));
+      
+      res.json(sanitizedAccounts);
+    } catch (error) {
+      console.error("Error fetching Instagram accounts:", error);
+      res.status(500).json({ message: "Failed to fetch Instagram accounts" });
+    }
+  });
+
+  app.post('/api/instagram-accounts/:orgId/sync', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { orgId } = req.params;
+
+      // Check access
+      const userOrg = await storage.getUserOrganization(userId, orgId);
+      if (!userOrg || !['org_admin', 'manager'].includes(userOrg.role)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      // Sync Instagram account data
+      await InstagramApiService.syncAccountData(orgId);
+      
+      res.json({ message: "Instagram accounts synced successfully" });
+    } catch (error) {
+      console.error("Error syncing Instagram accounts:", error);
+      res.status(500).json({ message: "Failed to sync Instagram accounts" });
+    }
+  });
+
+  app.post('/api/instagram-accounts/:accountId/refresh-token', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { accountId } = req.params;
+
+      const account = await storage.getInstagramAccount(accountId);
+      if (!account) {
+        return res.status(404).json({ message: "Account not found" });
+      }
+
+      // Check access
+      const userOrg = await storage.getUserOrganization(userId, account.organizationId);
+      if (!userOrg || !['org_admin', 'manager'].includes(userOrg.role)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      if (!account.accessToken) {
+        return res.status(400).json({ message: "No access token available" });
+      }
+
+      // Refresh the access token
+      const refreshResult = await InstagramApiService.refreshAccessToken(account.accessToken);
+      
+      // Update account with new token
+      await storage.updateInstagramAccount(accountId, {
+        accessToken: refreshResult.access_token,
+        tokenExpiresAt: new Date(Date.now() + refreshResult.expires_in * 1000)
+      });
+
+      res.json({ message: "Token refreshed successfully" });
+    } catch (error) {
+      console.error("Error refreshing Instagram token:", error);
+      res.status(500).json({ message: "Failed to refresh token" });
+    }
+  });
+
+  app.post('/api/instagram-accounts/:accountId/post', isAuthenticated, upload.single('image'), async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { accountId } = req.params;
+      const { caption } = req.body;
+
+      const account = await storage.getInstagramAccount(accountId);
+      if (!account) {
+        return res.status(404).json({ message: "Account not found" });
+      }
+
+      // Check access
+      const userOrg = await storage.getUserOrganization(userId, account.organizationId);
+      if (!userOrg || !['org_admin', 'manager', 'contributor'].includes(userOrg.role)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      if (!account.accessToken || !account.isActive) {
+        return res.status(400).json({ message: "Instagram account not properly connected" });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ message: "Image file required" });
+      }
+
+      // Process and upload image
+      const objectStorageService = new ObjectStorageService();
+      
+      // Optimize image for Instagram
+      const optimizedBuffer = await sharp(req.file.buffer)
+        .resize(1080, 1080, { fit: 'cover' })
+        .jpeg({ quality: 85 })
+        .toBuffer();
+
+      // Upload to object storage
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      const uploadResponse = await fetch(uploadURL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'image/jpeg' },
+        body: optimizedBuffer
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error('Failed to upload image');
+      }
+
+      const imageUrl = uploadResponse.url.split('?')[0]; // Remove query params
+
+      // Post to Instagram
+      const igPostId = await InstagramApiService.postImage(
+        account.accessToken,
+        imageUrl,
+        caption
+      );
+
+      // Create post record
+      const postData = {
+        organizationId: account.organizationId,
+        instagramAccountId: account.id,
+        caption,
+        mediaAssets: [imageUrl],
+        status: 'published',
+        publishedAt: new Date(),
+        igPostId,
+        createdBy: userId
+      };
+
+      const post = await storage.createPost(postData);
+
+      res.json({ 
+        message: "Posted to Instagram successfully",
+        post,
+        igPostId
+      });
+    } catch (error) {
+      console.error("Error posting to Instagram:", error);
+      res.status(500).json({ message: "Failed to post to Instagram" });
     }
   });
 
