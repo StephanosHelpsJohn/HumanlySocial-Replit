@@ -540,6 +540,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Content Strategy Generation endpoint
+  app.post('/api/content-strategy/generate', isAuthenticated, async (req: any, res) => {
+    try {
+      const openai = new (await import('openai')).default({
+        apiKey: process.env.OPENAI_API_KEY,
+      });
+
+      const formData = req.body;
+      
+      // Create comprehensive prompt from questionnaire data
+      const prompt = `Create a comprehensive social media content strategy based on the following business information:
+
+BUSINESS OVERVIEW:
+- Business Description: ${formData.bigPicture}
+- Primary Goal: ${formData.primaryGoal}
+- Success Metrics: ${formData.successMetrics}
+- Desired Actions: ${formData.desiredActions}
+- Past Efforts: ${formData.pastEfforts}
+
+TARGET AUDIENCE:
+- Ideal Customer: ${formData.idealCustomer}
+- Pain Points: ${formData.painPoints}
+- Motivations: ${formData.motivations}
+- Online Behavior: ${formData.onlineBehavior}
+- Brand Perceptions: ${formData.brandPerceptions}
+
+BRAND VOICE & PERSONALITY:
+- Brand Persona: ${formData.brandPersona}
+- Tone of Voice: ${formData.toneOfVoice}
+- Language Guidelines: ${formData.language}
+- Visual Identity: ${formData.visualIdentity}
+
+CONTENT STRATEGY:
+- Content Pillars: ${formData.contentPillars}
+- Value Proposition: ${formData.valueProposition}
+- Content Formats: ${formData.contentFormats}
+- Sales vs Value Mix: ${formData.salesVsValue}
+- Existing Assets: ${formData.existingAssets}
+
+PLATFORMS & LOGISTICS:
+- Platform Focus: ${formData.platformFocus}
+- Posting Frequency: ${formData.postingFrequency}
+- Budget: ${formData.budget}
+- Open to Experimenting: ${formData.openToExperimenting}
+
+Please create a detailed, actionable social media content strategy that includes:
+1. Executive Summary
+2. Content Pillars & Themes
+3. Platform-Specific Strategy
+4. Content Calendar Framework
+5. Engagement Tactics
+6. Success Metrics & KPIs
+7. Implementation Timeline
+8. Budget Allocation Recommendations
+
+Format the response as a professional strategy document with clear sections and actionable recommendations.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: "You are an expert social media strategist who creates comprehensive, actionable content strategies for businesses. Your strategies should be detailed, practical, and tailored to the specific business needs provided."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        max_tokens: 4000,
+        temperature: 0.7,
+      });
+
+      const strategy = response.choices[0].message.content;
+      
+      res.json({ strategy });
+    } catch (error) {
+      console.error("Error generating content strategy:", error);
+      res.status(500).json({ 
+        message: "Failed to generate content strategy",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // Setup WebSocket for real-time messaging

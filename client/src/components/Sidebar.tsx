@@ -12,7 +12,7 @@ const navigationItems = [
   },
   {
     id: 'content',
-    path: '/content',
+    path: '/content-strategy',
     icon: 'fas fa-calendar-alt',
     label: 'Content Strategy',
   },
