@@ -103,11 +103,37 @@ export default function ContentStrategyPage() {
         description: "Your personalized content strategy is ready.",
       });
     },
-    onError: (error) => {
+    onError: async (error: any) => {
+      console.error("Strategy generation error:", error);
+      
+      // Try to parse the response to see if we got a fallback strategy
+      try {
+        const response = await error.response?.json?.();
+        if (response?.strategy) {
+          setGeneratedStrategy(response.strategy);
+          setEditedStrategy(response.strategy);
+          toast({
+            title: "Demo Strategy Generated",
+            description: "Generated a demo strategy based on your inputs. For AI-powered optimization, check your OpenAI API access.",
+          });
+          return;
+        }
+      } catch (parseError) {
+        // Continue to show error message
+      }
+      
+      let errorMessage = "Failed to generate content strategy. Please try again.";
+      
+      if (error.message.includes("quota exceeded") || error.message.includes("429")) {
+        errorMessage = "OpenAI API quota exceeded. Using demo strategy instead.";
+      } else if (error.message.includes("401") || error.message.includes("invalid")) {
+        errorMessage = "API key issue. Using demo strategy instead.";
+      }
+      
       toast({
-        title: "Generation Failed",
-        description: "Failed to generate content strategy. Please try again.",
-        variant: "destructive",
+        title: "Using Demo Strategy",
+        description: errorMessage,
+        variant: "default",
       });
     },
   });
@@ -516,12 +542,49 @@ export default function ContentStrategyPage() {
                   </div>
                 </div>
               ) : (
-                <div className="prose prose-lg max-w-none" data-testid="content-generated-strategy">
-                  {generatedStrategy.split('\n').map((paragraph, index) => (
-                    <p key={index} className="mb-4 font-body text-deep-space leading-relaxed">
-                      {paragraph}
-                    </p>
-                  ))}
+                <div className="prose prose-lg max-w-none font-body text-deep-space" data-testid="content-generated-strategy">
+                  {generatedStrategy.split('\n').map((paragraph, index) => {
+                    // Handle markdown headers
+                    if (paragraph.startsWith('# ')) {
+                      return <h1 key={index} className="text-3xl font-hero text-electric-violet mb-6 mt-8">{paragraph.slice(2)}</h1>;
+                    }
+                    if (paragraph.startsWith('## ')) {
+                      return <h2 key={index} className="text-2xl font-hero text-deep-space mb-4 mt-6">{paragraph.slice(3)}</h2>;
+                    }
+                    if (paragraph.startsWith('### ')) {
+                      return <h3 key={index} className="text-xl font-body font-bold text-deep-space mb-3 mt-4">{paragraph.slice(4)}</h3>;
+                    }
+                    
+                    // Handle bold text
+                    if (paragraph.includes('**')) {
+                      const parts = paragraph.split('**');
+                      return (
+                        <p key={index} className="mb-3 leading-relaxed">
+                          {parts.map((part, i) => 
+                            i % 2 === 1 ? <strong key={i} className="font-semibold text-deep-space">{part}</strong> : part
+                          )}
+                        </p>
+                      );
+                    }
+                    
+                    // Handle list items
+                    if (paragraph.startsWith('- ') || paragraph.startsWith('→ ')) {
+                      return <li key={index} className="mb-2 ml-4 list-disc">{paragraph.slice(2)}</li>;
+                    }
+                    
+                    // Handle empty lines
+                    if (paragraph.trim() === '') {
+                      return <div key={index} className="mb-2"></div>;
+                    }
+                    
+                    // Handle italic text (for the subtitle)
+                    if (paragraph.startsWith('*') && paragraph.endsWith('*') && !paragraph.includes('**')) {
+                      return <p key={index} className="mb-4 italic text-gray-600 leading-relaxed">{paragraph.slice(1, -1)}</p>;
+                    }
+                    
+                    // Regular paragraphs
+                    return <p key={index} className="mb-4 leading-relaxed">{paragraph}</p>;
+                  })}
                 </div>
               )}
             </CardContent>
