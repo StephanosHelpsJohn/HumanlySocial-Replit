@@ -184,6 +184,22 @@ export default function Media() {
         </CardContent>
       </Card>
 
+      {/* Upload Content Button */}
+      <div className="flex justify-start">
+        <ObjectUploader
+          maxNumberOfFiles={10}
+          maxFileSize={100 * 1024 * 1024} // 100MB for videos
+          onGetUploadParameters={handleGetUploadParameters}
+          onComplete={handleUploadComplete}
+          buttonClassName="bg-primary text-white hover:bg-primary/90"
+        >
+          <div className="flex items-center gap-2">
+            <i className="fas fa-upload"></i>
+            <span>Upload Content</span>
+          </div>
+        </ObjectUploader>
+      </div>
+
       {/* Media Grid */}
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
