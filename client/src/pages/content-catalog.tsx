@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, ChevronLeft, ChevronRight, Calendar } from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight, Calendar, Edit, Trash2, GripVertical } from "lucide-react";
 import { SiInstagram, SiFacebook, SiLinkedin, SiTiktok } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -48,55 +48,50 @@ export default function ContentCatalogPage() {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
-  // Mock content data - replace with actual API call
-  const { data: contentPieces = [] } = useQuery<ContentPiece[]>({
-    queryKey: ['/api/content-pieces', currentOrganization?.id],
-    queryFn: () => {
-      // Mock data for now
-      return Promise.resolve([
-        {
-          id: '1',
-          title: 'The Art of the Pivot',
-          caption: 'General and more robust UI components attract. From mood boards to final install, we are here to help you with...',
-          imageUrl: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=300&h=200&fit=crop',
-          platforms: ['linkedin'],
-          scheduledFor: new Date(Date.now() + 86400000).toISOString(),
-          status: 'scheduled',
-          createdAt: new Date().toISOString()
-        },
-        {
-          id: '2',
-          title: 'Get the smile of your dreams',
-          caption: 'Discover our available locations and treatment options - including finance options and reviews from previous customers.',
-          imageUrl: 'https://images.unsplash.com/photo-1559599101-f09722fb4948?w=300&h=200&fit=crop',
-          platforms: ['instagram'],
-          scheduledFor: new Date(Date.now() + 2 * 86400000).toISOString(),
-          status: 'scheduled',
-          createdAt: new Date().toISOString()
-        },
-        {
-          id: '3',
-          title: 'Fresh Food Market',
-          caption: 'Special weekly deals on fresh groceries. Limited time, we are offering 20% OFF all wholesome treatments - including finance options and reviews.',
-          imageUrl: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=300&h=200&fit=crop',
-          platforms: ['instagram'],
-          scheduledFor: new Date(Date.now() + 3 * 86400000).toISOString(),
-          status: 'scheduled',
-          createdAt: new Date().toISOString()
-        }
-      ]);
+  // State for created content pieces
+  const [contentPieces, setContentPieces] = useState<ContentPiece[]>([
+    {
+      id: '1',
+      title: 'The Art of the Pivot',
+      caption: 'General and more robust UI components attract. From mood boards to final install, we are here to help you with...',
+      imageUrl: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=300&h=200&fit=crop',
+      platforms: ['linkedin'],
+      scheduledFor: new Date(Date.now() + 86400000).toISOString(),
+      status: 'scheduled',
+      createdAt: new Date().toISOString()
     },
-    enabled: !!currentOrganization?.id,
-  });
+    {
+      id: '2',
+      title: 'Get the smile of your dreams',
+      caption: 'Discover our available locations and treatment options - including finance options and reviews from previous customers.',
+      imageUrl: 'https://images.unsplash.com/photo-1559599101-f09722fb4948?w=300&h=200&fit=crop',
+      platforms: ['instagram'],
+      scheduledFor: new Date(Date.now() + 2 * 86400000).toISOString(),
+      status: 'scheduled',
+      createdAt: new Date().toISOString()
+    }
+  ]);
+
+  const [editingContent, setEditingContent] = useState<ContentPiece | null>(null);
 
   const createContentMutation = useMutation({
     mutationFn: async (data: any) => {
-      // Mock API call - replace with actual endpoint
-      return Promise.resolve({ ...data, id: Math.random().toString() });
+      // Create new content piece
+      const newContent: ContentPiece = {
+        id: Math.random().toString(),
+        title: data.title,
+        caption: data.caption,
+        platforms: data.platforms,
+        scheduledFor: data.scheduledFor,
+        status: 'scheduled',
+        createdAt: new Date().toISOString(),
+        imageUrl: data.imagePreview || undefined
+      };
+      return newContent;
     },
-    onSuccess: () => {
+    onSuccess: (newContent) => {
+      setContentPieces(prev => [...prev, newContent]);
       toast({ title: "Success", description: "Content piece created successfully" });
-      queryClient.invalidateQueries({ queryKey: ['/api/content-pieces'] });
       setDialogOpen(false);
       resetForm();
     },
@@ -184,12 +179,69 @@ export default function ContentCatalogPage() {
   };
 
   const openCreateDialog = (date: Date) => {
+    setEditingContent(null);
     setSelectedDate(date);
-    setFormData(prev => ({
-      ...prev,
+    setFormData({
+      title: "",
+      caption: "",
+      platforms: [],
       scheduledFor: date.toISOString().split('T')[0]
-    }));
+    });
     setDialogOpen(true);
+  };
+
+  const openEditDialog = (content: ContentPiece) => {
+    setEditingContent(content);
+    setSelectedDate(new Date(content.scheduledFor));
+    setFormData({
+      title: content.title,
+      caption: content.caption,
+      platforms: content.platforms,
+      scheduledFor: new Date(content.scheduledFor).toISOString().split('T')[0]
+    });
+    if (content.imageUrl) {
+      setImagePreview(content.imageUrl);
+    }
+    setDialogOpen(true);
+  };
+
+  const handleUpdateContent = () => {
+    if (!selectedDate || !editingContent) return;
+    
+    const updatedContent: ContentPiece = {
+      ...editingContent,
+      title: formData.title,
+      caption: formData.caption,
+      platforms: formData.platforms,
+      scheduledFor: selectedDate.toISOString(),
+      imageUrl: imagePreview || undefined
+    };
+    
+    setContentPieces(prev => 
+      prev.map(content => 
+        content.id === editingContent.id ? updatedContent : content
+      )
+    );
+    
+    toast({ title: "Success", description: "Content updated successfully" });
+    setDialogOpen(false);
+    resetForm();
+  };
+
+  const handleDeleteContent = (contentId: string) => {
+    setContentPieces(prev => prev.filter(content => content.id !== contentId));
+    toast({ title: "Success", description: "Content deleted successfully" });
+  };
+
+  const handleDateChange = (contentId: string, newDate: Date) => {
+    setContentPieces(prev => 
+      prev.map(content => 
+        content.id === contentId 
+          ? { ...content, scheduledFor: newDate.toISOString() }
+          : content
+      )
+    );
+    toast({ title: "Success", description: "Content date updated successfully" });
   };
 
   if (!currentOrganization) {
@@ -267,7 +319,21 @@ export default function ContentCatalogPage() {
           const isToday = day.toDateString() === new Date().toDateString();
           
           return (
-            <div key={day.toISOString()} className="min-h-[600px]">
+            <div 
+              key={day.toISOString()} 
+              className="min-h-[600px]"
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                const contentId = e.dataTransfer.getData('text/plain');
+                if (contentId) {
+                  handleDateChange(contentId, day);
+                }
+              }}
+            >
               {/* Day Header */}
               <div className="flex items-center justify-between mb-4 p-2">
                 <div className="text-center">
@@ -292,8 +358,44 @@ export default function ContentCatalogPage() {
               {/* Content Cards */}
               <div className="space-y-3">
                 {dayContent.map((content) => (
-                  <Card key={content.id} className="cursor-pointer hover:shadow-lg transition-shadow" data-testid={`content-card-${content.id}`}>
+                  <Card 
+                    key={content.id} 
+                    className="group hover:shadow-lg transition-shadow relative" 
+                    data-testid={`content-card-${content.id}`}
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('text/plain', content.id);
+                      e.dataTransfer.effectAllowed = 'move';
+                    }}
+                  >
                     <CardContent className="p-3">
+                      {/* Action Buttons */}
+                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => openEditDialog(content)}
+                          className="h-6 w-6 p-0 bg-white/90 hover:bg-white"
+                          data-testid={`button-edit-${content.id}`}
+                        >
+                          <Edit className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleDeleteContent(content.id)}
+                          className="h-6 w-6 p-0 bg-white/90 hover:bg-red-100 text-red-600"
+                          data-testid={`button-delete-${content.id}`}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+
+                      {/* Drag Handle */}
+                      <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <GripVertical className="h-4 w-4 text-gray-400" />
+                      </div>
+
                       {content.imageUrl && (
                         <img 
                           src={content.imageUrl} 
@@ -344,9 +446,9 @@ export default function ContentCatalogPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-[500px] bg-white border border-gray-200 shadow-lg">
           <DialogHeader>
-            <DialogTitle>Create New Content</DialogTitle>
+            <DialogTitle>{editingContent ? 'Edit Content' : 'Create New Content'}</DialogTitle>
             <DialogDescription>
-              Schedule content for {selectedDate?.toLocaleDateString()}
+              {editingContent ? 'Update' : 'Schedule'} content for {selectedDate?.toLocaleDateString()}
             </DialogDescription>
           </DialogHeader>
           
@@ -433,9 +535,13 @@ export default function ContentCatalogPage() {
                   return (
                     <Button
                       key={key}
-                      variant={isSelected ? "default" : "outline"}
+                      variant="outline"
                       onClick={() => handlePlatformToggle(key)}
-                      className="justify-start"
+                      className={`justify-start border-2 ${
+                        isSelected 
+                          ? 'bg-blue-100 border-blue-500 text-blue-700 hover:bg-blue-200' 
+                          : 'hover:bg-gray-50'
+                      }`}
                       data-testid={`button-platform-${key}`}
                     >
                       <Icon className="w-4 h-4 mr-2" />
@@ -452,11 +558,11 @@ export default function ContentCatalogPage() {
               Cancel
             </Button>
             <Button 
-              onClick={handleCreateContent} 
+              onClick={editingContent ? handleUpdateContent : handleCreateContent} 
               disabled={!formData.title || formData.platforms.length === 0}
-              data-testid="button-create-content"
+              data-testid={editingContent ? "button-update-content" : "button-create-content"}
             >
-              Create Content
+              {editingContent ? 'Update Content' : 'Create Content'}
             </Button>
           </DialogFooter>
         </DialogContent>
