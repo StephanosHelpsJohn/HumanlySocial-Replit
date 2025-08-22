@@ -324,7 +324,7 @@ export default function ContentCatalogPage() {
 
       {/* Create Content Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[500px] bg-white border border-gray-200 shadow-lg">
           <DialogHeader>
             <DialogTitle>Create New Content</DialogTitle>
             <DialogDescription>
