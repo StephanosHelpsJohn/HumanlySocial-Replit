@@ -45,6 +45,8 @@ export default function ContentCatalogPage() {
     platforms: [] as string[],
     scheduledFor: "",
   });
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   // Mock content data - replace with actual API call
   const { data: contentPieces = [] } = useQuery<ContentPiece[]>({
@@ -111,6 +113,8 @@ export default function ContentCatalogPage() {
       scheduledFor: "",
     });
     setSelectedDate(null);
+    setSelectedImage(null);
+    setImagePreview(null);
   };
 
   const getWeekDays = (startDate: Date) => {
@@ -152,6 +156,18 @@ export default function ContentCatalogPage() {
     }));
   };
 
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedImage(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleCreateContent = () => {
     if (!selectedDate) return;
     
@@ -160,6 +176,8 @@ export default function ContentCatalogPage() {
       scheduledFor: selectedDate.toISOString(),
       status: 'scheduled' as const,
       organizationId: currentOrganization?.id,
+      image: selectedImage,
+      imagePreview: imagePreview,
     };
     
     createContentMutation.mutate(contentData);
@@ -354,6 +372,55 @@ export default function ContentCatalogPage() {
                 rows={4}
                 data-testid="textarea-content-caption"
               />
+            </div>
+            
+            <div>
+              <Label htmlFor="image">Image/Photo</Label>
+              <div className="mt-2">
+                <input
+                  type="file"
+                  id="image"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="hidden"
+                  data-testid="input-content-image"
+                />
+                <label
+                  htmlFor="image"
+                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
+                >
+                  {imagePreview ? (
+                    <img
+                      src={imagePreview}
+                      alt="Preview"
+                      className="w-full h-full object-cover rounded-lg"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                      <Plus className="w-8 h-8 mb-2 text-gray-500" />
+                      <p className="mb-2 text-sm text-gray-500">
+                        <span className="font-semibold">Click to upload</span> an image
+                      </p>
+                      <p className="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+                    </div>
+                  )}
+                </label>
+                {selectedImage && (
+                  <div className="mt-2 flex items-center justify-between text-sm text-gray-600">
+                    <span>{selectedImage.name}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedImage(null);
+                        setImagePreview(null);
+                      }}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                )}
+              </div>
             </div>
             
             <div>
