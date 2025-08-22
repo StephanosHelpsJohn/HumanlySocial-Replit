@@ -543,7 +543,7 @@ export default function ContentCatalogPage() {
                     {selectedDate ? format(selectedDate, "PPP") : "Pick a date"}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
+                <PopoverContent className="w-auto p-0 bg-white border border-gray-200 shadow-lg" align="start">
                   <CalendarComponent
                     mode="single"
                     selected={selectedDate || undefined}
