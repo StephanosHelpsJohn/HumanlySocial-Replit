@@ -185,16 +185,16 @@ export default function Media() {
       </Card>
 
       {/* Upload Content Button */}
-      <div className="flex justify-start">
+      <div className="flex justify-start mb-6">
         <ObjectUploader
           maxNumberOfFiles={10}
           maxFileSize={100 * 1024 * 1024} // 100MB for videos
           onGetUploadParameters={handleGetUploadParameters}
           onComplete={handleUploadComplete}
-          buttonClassName="bg-primary text-white hover:bg-primary/90"
+          buttonClassName="bg-blue-600 text-white hover:bg-blue-700 px-6 py-3 text-lg font-semibold shadow-lg"
         >
-          <div className="flex items-center gap-2">
-            <i className="fas fa-upload"></i>
+          <div className="flex items-center gap-3">
+            <i className="fas fa-upload text-xl"></i>
             <span>Upload Content</span>
           </div>
         </ObjectUploader>
