@@ -131,20 +131,19 @@ export default function Media() {
             Media Library
           </h1>
           <p className="text-neutral-600 mt-1" data-testid="text-media-description">
-            Upload and manage images, videos, documents, and other files
+            Upload and manage your images and videos of any format
           </p>
         </div>
         <ObjectUploader
-          maxNumberOfFiles={5}
-          maxFileSize={50 * 1024 * 1024} // 50MB
+          maxNumberOfFiles={10}
+          maxFileSize={100 * 1024 * 1024} // 100MB for videos
           onGetUploadParameters={handleGetUploadParameters}
           onComplete={handleUploadComplete}
           buttonClassName="bg-primary text-white hover:bg-primary/90"
         >
           <div className="flex items-center gap-2">
-            <i className="fas fa-upload"></i>
-            <span>Upload Files</span>
-            <span className="text-xs opacity-75">(Images, Videos, Documents, etc.)</span>
+            <i className="fas fa-plus"></i>
+            <span>Add Media</span>
           </div>
         </ObjectUploader>
       </div>
@@ -299,18 +298,18 @@ export default function Media() {
               No media files found
             </h3>
             <p className="text-neutral-600 mb-6" data-testid="text-no-media-description">
-              Upload images, videos, PDFs, documents, and other files to get started.
+              Upload your images and videos to get started with your media library.
             </p>
             <ObjectUploader
-              maxNumberOfFiles={5}
-              maxFileSize={50 * 1024 * 1024}
+              maxNumberOfFiles={10}
+              maxFileSize={100 * 1024 * 1024}
               onGetUploadParameters={handleGetUploadParameters}
               onComplete={handleUploadComplete}
               buttonClassName="bg-primary text-white hover:bg-primary/90"
             >
               <div className="flex items-center gap-2">
-                <i className="fas fa-upload"></i>
-                <span>Upload Your First Files</span>
+                <i className="fas fa-plus"></i>
+                <span>Add Media</span>
               </div>
             </ObjectUploader>
           </CardContent>
