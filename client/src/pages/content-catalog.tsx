@@ -363,30 +363,25 @@ export default function ContentCatalogPage() {
                 {dayContent.map((content) => (
                   <Card 
                     key={content.id} 
-                    className="group hover:shadow-lg transition-shadow relative" 
+                    className="group hover:shadow-lg transition-shadow relative cursor-pointer" 
                     data-testid={`content-card-${content.id}`}
                     draggable
+                    onClick={() => openEditDialog(content)}
                     onDragStart={(e) => {
                       e.dataTransfer.setData('text/plain', content.id);
                       e.dataTransfer.effectAllowed = 'move';
                     }}
                   >
                     <CardContent className="p-3">
-                      {/* Action Buttons */}
-                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                      {/* Delete Button - only visible on hover */}
+                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => openEditDialog(content)}
-                          className="h-6 w-6 p-0 bg-white/90 hover:bg-white"
-                          data-testid={`button-edit-${content.id}`}
-                        >
-                          <Edit className="h-3 w-3" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => handleDeleteContent(content.id)}
+                          onClick={(e) => {
+                            e.stopPropagation(); // Prevent card click
+                            handleDeleteContent(content.id);
+                          }}
                           className="h-6 w-6 p-0 bg-white/90 hover:bg-red-100 text-red-600"
                           data-testid={`button-delete-${content.id}`}
                         >
