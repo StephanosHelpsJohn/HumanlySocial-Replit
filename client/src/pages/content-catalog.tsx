@@ -8,9 +8,12 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, ChevronLeft, ChevronRight, Calendar, Edit, Trash2, GripVertical } from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight, Calendar, Edit, Trash2, GripVertical, CalendarIcon } from "lucide-react";
 import { SiInstagram, SiFacebook, SiLinkedin, SiTiktok } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { format } from "date-fns";
 import { apiRequest } from "@/lib/queryClient";
 import { useStore } from "@/store/useStore";
 
@@ -523,6 +526,32 @@ export default function ContentCatalogPage() {
                   </div>
                 )}
               </div>
+            </div>
+
+            {/* Date Picker */}
+            <div>
+              <Label>Scheduled Date</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={`w-full justify-start text-left font-normal mt-2 ${
+                      !selectedDate && "text-muted-foreground"
+                    }`}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {selectedDate ? format(selectedDate, "PPP") : "Pick a date"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <CalendarComponent
+                    mode="single"
+                    selected={selectedDate || undefined}
+                    onSelect={(date) => setSelectedDate(date || null)}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
             </div>
             
             <div>
