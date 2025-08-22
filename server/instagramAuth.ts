@@ -23,6 +23,18 @@ export async function setupInstagramAuth(app: Express) {
 
   if (!clientID || !clientSecret) {
     console.warn('Instagram OAuth not configured - missing INSTAGRAM_CLIENT_ID or INSTAGRAM_CLIENT_SECRET');
+    
+    // Add fallback route when Instagram OAuth is not configured
+    app.get('/api/auth/instagram', (req: any, res) => {
+      const organizationId = req.query.organizationId;
+      if (!organizationId) {
+        return res.status(400).json({ error: 'Organization ID required' });
+      }
+      
+      // Redirect to Instagram management page with setup message
+      res.redirect(`/instagram?setup=required&orgId=${organizationId}`);
+    });
+    
     return;
   }
 

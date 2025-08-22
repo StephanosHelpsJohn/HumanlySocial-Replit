@@ -39,7 +39,7 @@ export default function Dashboard() {
   });
 
   // Fetch Instagram accounts
-  const { data: instagramAccounts = [] } = useQuery({
+  const { data: instagramAccounts = [] } = useQuery<any[]>({
     queryKey: ['/api/instagram-accounts', currentOrganization?.id],
     enabled: !!currentOrganization?.id,
   });
@@ -57,8 +57,8 @@ export default function Dashboard() {
     }
   });
 
-  const hasInstagramAccounts = instagramAccounts.length > 0;
-  const activeAccounts = instagramAccounts.filter((account: any) => account.isActive);
+  const hasInstagramAccounts = (instagramAccounts as any[]).length > 0;
+  const activeAccounts = (instagramAccounts as any[]).filter((account: any) => account.isActive);
 
   if (!currentOrganization) {
     return (
@@ -123,7 +123,7 @@ export default function Dashboard() {
               </AlertDescription>
             </div>
             <Button 
-              onClick={() => window.location.href = '/api/auth/instagram'}
+              onClick={() => window.location.href = `/api/auth/instagram?organizationId=${currentOrganization?.id}`}
               className="bg-bubblegum-pink hover:bg-electric-violet text-white font-hero px-6 py-3 rounded-2xl border-2 border-deep-space shadow-md hover:shadow-lg transition-all duration-300"
               data-testid="button-connect-instagram"
             >

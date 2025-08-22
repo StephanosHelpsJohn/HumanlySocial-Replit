@@ -46,6 +46,10 @@ export default function InstagramPage() {
   const [postDialogOpen, setPostDialogOpen] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState<InstagramAccount | null>(null);
 
+  // Check for setup requirement from URL parameters
+  const urlParams = new URLSearchParams(window.location.search);
+  const setupRequired = urlParams.get('setup') === 'required';
+
   // Fetch Instagram accounts
   const { data: accounts = [], isLoading: accountsLoading } = useQuery<InstagramAccount[]>({
     queryKey: ['/api/instagram-accounts', currentOrganization?.id],
@@ -196,6 +200,49 @@ export default function InstagramPage() {
           </Button>
         </div>
       </div>
+
+      {/* Setup Required Message */}
+      {setupRequired && (
+        <div className="bg-juicy-orange/10 border-juicy-orange/30 border-3 rounded-2xl shadow-lg p-6 mb-6">
+          <div className="flex items-start space-x-4">
+            <div className="bg-juicy-orange/20 p-3 rounded-full">
+              <Settings className="h-6 w-6 text-juicy-orange" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-hero text-xl text-deep-space mb-2">Instagram OAuth Setup Required</h3>
+              <p className="text-deep-space/70 font-body mb-4">
+                To connect your Instagram account, you need to configure Instagram OAuth credentials. This requires setting up an Instagram App in Meta for Developers.
+              </p>
+              <div className="bg-white rounded-xl p-4 border-2 border-deep-space/20 mb-4">
+                <h4 className="font-semibold text-deep-space mb-2">Required Setup Steps:</h4>
+                <ol className="list-decimal list-inside space-y-1 text-sm text-deep-space/80">
+                  <li>Create an Instagram App at <a href="https://developers.facebook.com" target="_blank" rel="noopener noreferrer" className="text-voltage-blue underline">Meta for Developers</a></li>
+                  <li>Configure Instagram Basic Display API</li>
+                  <li>Add environment variables: INSTAGRAM_CLIENT_ID and INSTAGRAM_CLIENT_SECRET</li>
+                  <li>Set the callback URL to: {window.location.origin}/api/auth/instagram/callback</li>
+                  <li>Restart the application</li>
+                </ol>
+              </div>
+              <div className="flex space-x-3">
+                <Button 
+                  onClick={() => window.open('https://developers.facebook.com/docs/instagram-basic-display-api', '_blank')}
+                  variant="outline"
+                  className="border-2 border-voltage-blue text-voltage-blue hover:bg-voltage-blue hover:text-white"
+                >
+                  <ExternalLink className="h-4 w-4 mr-2" />
+                  Setup Guide
+                </Button>
+                <Button 
+                  onClick={() => window.location.href = '/dashboard'}
+                  className="bg-voltage-blue hover:bg-electric-violet text-white"
+                >
+                  Back to Dashboard
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Connected Accounts */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
