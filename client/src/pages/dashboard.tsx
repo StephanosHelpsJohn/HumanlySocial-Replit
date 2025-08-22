@@ -1,6 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useStore } from "@/store/useStore";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import MetricsOverview from "@/components/MetricsOverview";
 import EngagementChart from "@/components/EngagementChart";
 import AIInsights from "@/components/AIInsights";
@@ -8,10 +10,13 @@ import CreatorCard from "@/components/CreatorCard";
 import ChatPreview from "@/components/ChatPreview";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export default function Dashboard() {
   const { user } = useAuth();
   const { currentOrganization } = useStore();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: metrics } = useQuery({
     queryKey: ['/api/analytics', currentOrganization?.id, 'metrics'],
@@ -32,6 +37,28 @@ export default function Dashboard() {
     queryKey: ['/api/ai-reports', currentOrganization?.id],
     enabled: !!currentOrganization?.id,
   });
+
+  // Fetch Instagram accounts
+  const { data: instagramAccounts = [] } = useQuery({
+    queryKey: ['/api/instagram-accounts', currentOrganization?.id],
+    enabled: !!currentOrganization?.id,
+  });
+
+  // Sync Instagram data mutation
+  const syncInstagramMutation = useMutation({
+    mutationFn: () => apiRequest(`/api/instagram-accounts/${currentOrganization?.id}/sync`, 'POST'),
+    onSuccess: () => {
+      toast({ title: "Success", description: "Instagram data synced successfully!" });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/instagram-accounts'] });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to sync Instagram data", variant: "destructive" });
+    }
+  });
+
+  const hasInstagramAccounts = instagramAccounts.length > 0;
+  const activeAccounts = instagramAccounts.filter((account: any) => account.isActive);
 
   if (!currentOrganization) {
     return (
@@ -59,18 +86,117 @@ export default function Dashboard() {
         <div className="flex items-center space-x-6">
           <div className="bg-white px-4 py-3 rounded-2xl border-3 border-deep-space shadow-md">
             <div className="text-sm font-body text-deep-space/60">
-              Last sync: <span className="font-semibold text-deep-space" data-testid="text-last-sync">2 hours ago</span>
+              Last sync: <span className="font-semibold text-deep-space" data-testid="text-last-sync">
+                {(metrics as any)?.latest?.metadata?.lastSyncTime ? 
+                  `${Math.floor((Date.now() - new Date((metrics as any).latest.metadata.lastSyncTime).getTime()) / (1000 * 60 * 60))} hours ago` : 
+                  'Never synced'
+                }
+              </span>
             </div>
           </div>
           <Button 
+            onClick={() => syncInstagramMutation.mutate()}
+            disabled={syncInstagramMutation.isPending}
             className="bg-juicy-orange hover:bg-electric-violet text-white font-hero text-lg px-8 py-4 rounded-2xl border-3 border-deep-space shadow-lg hover:shadow-xl transition-all duration-300 hover:transform hover:-translate-y-1"
             data-testid="button-refresh-data"
           >
-            <i className="fas fa-sync-alt mr-2"></i>
-            REFRESH THE VIBES
+            {syncInstagramMutation.isPending ? (
+              <><i className="fas fa-spinner fa-spin mr-2"></i>SYNCING...</>
+            ) : (
+              <><i className="fas fa-sync-alt mr-2"></i>REFRESH THE VIBES</>
+            )}
           </Button>
         </div>
       </div>
+
+      {/* Instagram Connection Status */}
+      {!hasInstagramAccounts ? (
+        <Alert className="bg-bubblegum-pink/10 border-bubblegum-pink/30 border-3 rounded-2xl shadow-lg">
+          <div className="flex items-center space-x-4">
+            <div className="bg-bubblegum-pink/20 p-3 rounded-full">
+              <i className="fab fa-instagram text-2xl text-bubblegum-pink"></i>
+            </div>
+            <div className="flex-1">
+              <h3 className="font-hero text-lg text-deep-space">Connect Your Instagram Account</h3>
+              <AlertDescription className="text-deep-space/70 font-body">
+                Connect your Instagram account to start tracking your performance with real analytics data.
+              </AlertDescription>
+            </div>
+            <Button 
+              onClick={() => window.location.href = '/api/auth/instagram'}
+              className="bg-bubblegum-pink hover:bg-electric-violet text-white font-hero px-6 py-3 rounded-2xl border-2 border-deep-space shadow-md hover:shadow-lg transition-all duration-300"
+              data-testid="button-connect-instagram"
+            >
+              <i className="fab fa-instagram mr-2"></i>
+              CONNECT INSTAGRAM
+            </Button>
+          </div>
+        </Alert>
+      ) : activeAccounts.length === 0 ? (
+        <Alert className="bg-juicy-orange/10 border-juicy-orange/30 border-3 rounded-2xl shadow-lg">
+          <div className="flex items-center space-x-4">
+            <div className="bg-juicy-orange/20 p-3 rounded-full">
+              <i className="fas fa-exclamation-triangle text-2xl text-juicy-orange"></i>
+            </div>
+            <div className="flex-1">
+              <h3 className="font-hero text-lg text-deep-space">Instagram Account Needs Attention</h3>
+              <AlertDescription className="text-deep-space/70 font-body">
+                Your Instagram account is connected but not active. Refresh the connection to start receiving data.
+              </AlertDescription>
+            </div>
+            <Button 
+              onClick={() => syncInstagramMutation.mutate()}
+              disabled={syncInstagramMutation.isPending}
+              className="bg-juicy-orange hover:bg-electric-violet text-white font-hero px-6 py-3 rounded-2xl border-2 border-deep-space shadow-md hover:shadow-lg transition-all duration-300"
+              data-testid="button-refresh-instagram"
+            >
+              {syncInstagramMutation.isPending ? (
+                <><i className="fas fa-spinner fa-spin mr-2"></i>REFRESHING...</>
+              ) : (
+                <><i className="fas fa-sync-alt mr-2"></i>REFRESH CONNECTION</>
+              )}
+            </Button>
+          </div>
+        </Alert>
+      ) : (
+        <div className="bg-voltage-blue/10 border-voltage-blue/30 border-3 rounded-2xl shadow-lg p-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <div className="bg-voltage-blue/20 p-3 rounded-full">
+                <i className="fab fa-instagram text-2xl text-voltage-blue"></i>
+              </div>
+              <div>
+                <h3 className="font-hero text-lg text-deep-space">Instagram Connected!</h3>
+                <p className="text-deep-space/70 font-body">
+                  {activeAccounts.length} account{activeAccounts.length > 1 ? 's' : ''} syncing data
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-3">
+              <Button 
+                onClick={() => syncInstagramMutation.mutate()}
+                disabled={syncInstagramMutation.isPending}
+                variant="outline"
+                className="border-2 border-voltage-blue text-voltage-blue hover:bg-voltage-blue hover:text-white font-body"
+                data-testid="button-sync-instagram"
+              >
+                {syncInstagramMutation.isPending ? (
+                  <><i className="fas fa-spinner fa-spin mr-2"></i>Syncing...</>
+                ) : (
+                  <><i className="fas fa-sync-alt mr-2"></i>Sync Now</>
+                )}
+              </Button>
+              <Button 
+                onClick={() => window.location.href = '/instagram'}
+                className="bg-voltage-blue hover:bg-electric-violet text-white font-body px-4 py-2 rounded-xl"
+                data-testid="button-manage-instagram"
+              >
+                Manage Accounts
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Metrics Overview */}
       <MetricsOverview metrics={(metrics as any)?.latest} />

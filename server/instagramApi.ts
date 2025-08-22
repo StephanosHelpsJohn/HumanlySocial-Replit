@@ -30,6 +30,36 @@ export interface InstagramInsights {
   comments?: number;
   shares?: number;
   saves?: number;
+  profile_visits?: number;
+  website_clicks?: number;
+  story_views?: number;
+  story_completion_rate?: number;
+  reel_plays?: number;
+  reel_watch_time?: number;
+  hashtag_impressions?: number;
+  explore_impressions?: number;
+  follower_growth_rate?: number;
+  conversion_rate?: number;
+}
+
+export interface InstagramAccountInsights {
+  account_insights?: {
+    impressions?: number;
+    reach?: number;
+    profile_visits?: number;
+    website_clicks?: number;
+    email_contacts?: number;
+    phone_call_clicks?: number;
+    text_message_clicks?: number;
+    get_directions_clicks?: number;
+    follower_count?: number;
+    following_count?: number;
+  };
+  story_insights?: {
+    story_views?: number;
+    story_completion_rate?: number;
+    story_exits?: number;
+  };
 }
 
 export class InstagramApiService {
@@ -42,7 +72,7 @@ export class InstagramApiService {
     try {
       const response = await axios.get(`${this.BASE_URL}/me`, {
         params: {
-          fields: 'id,username,account_type,media_count',
+          fields: 'id,username,account_type,media_count,followers_count,follows_count',
           access_token: accessToken
         }
       });
@@ -51,6 +81,66 @@ export class InstagramApiService {
     } catch (error) {
       console.error('Error fetching Instagram user info:', error);
       throw new Error('Failed to fetch Instagram user information');
+    }
+  }
+
+  /**
+   * Get comprehensive account insights for Instagram Business/Creator accounts
+   */
+  static async getAccountInsights(accessToken: string, period: 'day' | 'week' | 'days_28' = 'week'): Promise<InstagramAccountInsights> {
+    try {
+      // First check if this is a business/creator account
+      const userInfo = await this.getUserInfo(accessToken);
+      if (userInfo.account_type === 'PERSONAL') {
+        console.warn('Account insights not available for personal accounts');
+        return {};
+      }
+
+      const response = await axios.get(`${this.BASE_URL}/me/insights`, {
+        params: {
+          metric: 'impressions,reach,profile_visits,website_clicks,email_contacts,phone_call_clicks,text_message_clicks,get_directions_clicks,follower_count,online_followers',
+          period: period,
+          access_token: accessToken
+        }
+      });
+      
+      const accountInsights: any = {};
+      response.data.data?.forEach((item: any) => {
+        accountInsights[item.name] = item.values?.[0]?.value || 0;
+      });
+
+      // Get stories insights if available
+      let storyInsights = {};
+      try {
+        const storiesResponse = await axios.get(`${this.BASE_URL}/me/stories`, {
+          params: {
+            fields: 'id,impressions,reach,exits,replies,story_saves',
+            access_token: accessToken
+          }
+        });
+
+        if (storiesResponse.data.data && storiesResponse.data.data.length > 0) {
+          const totalViews = storiesResponse.data.data.reduce((sum: number, story: any) => sum + (story.impressions || 0), 0);
+          const totalExits = storiesResponse.data.data.reduce((sum: number, story: any) => sum + (story.exits || 0), 0);
+          const completionRate = totalViews > 0 ? ((totalViews - totalExits) / totalViews) * 100 : 0;
+
+          storyInsights = {
+            story_views: totalViews,
+            story_completion_rate: completionRate,
+            story_exits: totalExits
+          };
+        }
+      } catch (storyError) {
+        console.warn('Story insights not available:', storyError);
+      }
+
+      return {
+        account_insights: accountInsights,
+        story_insights: storyInsights
+      };
+    } catch (error) {
+      console.error('Error fetching account insights:', error);
+      return {};
     }
   }
 
@@ -75,27 +165,129 @@ export class InstagramApiService {
   }
 
   /**
-   * Get insights for a specific media item
+   * Get comprehensive insights for a specific media item
    */
-  static async getMediaInsights(mediaId: string, accessToken: string): Promise<InstagramInsights> {
+  static async getMediaInsights(mediaId: string, accessToken: string, mediaType: 'IMAGE' | 'VIDEO' | 'CAROUSEL_ALBUM' = 'IMAGE'): Promise<InstagramInsights> {
     try {
+      let metrics = 'impressions,reach,engagement,likes,comments,shares,saves';
+      
+      // Add video-specific metrics for reels/videos
+      if (mediaType === 'VIDEO') {
+        metrics += ',plays,video_views,total_interactions';
+      }
+
       const response = await axios.get(`${this.BASE_URL}/${mediaId}/insights`, {
         params: {
-          metric: 'impressions,reach,engagement,likes,comments,shares,saves',
+          metric: metrics,
           access_token: accessToken
         }
       });
       
       const insights: InstagramInsights = {};
       response.data.data?.forEach((item: any) => {
-        insights[item.name as keyof InstagramInsights] = item.values[0]?.value || 0;
+        if (item.name === 'plays') {
+          insights.reel_plays = item.values[0]?.value || 0;
+        } else if (item.name === 'video_views') {
+          insights.reel_watch_time = item.values[0]?.value || 0;
+        } else {
+          insights[item.name as keyof InstagramInsights] = item.values[0]?.value || 0;
+        }
       });
       
       return insights;
     } catch (error) {
       console.error('Error fetching media insights:', error);
-      // Return empty insights if not available (some metrics require business accounts)
       return {};
+    }
+  }
+
+  /**
+   * Calculate comprehensive analytics metrics
+   */
+  static async getComprehensiveAnalytics(accessToken: string): Promise<any> {
+    try {
+      const userInfo = await this.getUserInfo(accessToken);
+      const accountInsights = await this.getAccountInsights(accessToken);
+      const media = await this.getUserMedia(accessToken, 50);
+
+      // Calculate aggregated metrics from recent media
+      let totalImpressions = 0;
+      let totalReach = 0;
+      let totalEngagement = 0;
+      let totalLikes = 0;
+      let totalComments = 0;
+      let totalSaves = 0;
+      let totalShares = 0;
+      let reelPlays = 0;
+      let videoWatchTime = 0;
+
+      for (const mediaItem of media) {
+        try {
+          const insights = await this.getMediaInsights(mediaItem.id, accessToken, mediaItem.media_type);
+          totalImpressions += insights.impressions || 0;
+          totalReach += insights.reach || 0;
+          totalEngagement += insights.engagement || 0;
+          totalLikes += insights.likes || mediaItem.like_count || 0;
+          totalComments += insights.comments || mediaItem.comments_count || 0;
+          totalSaves += insights.saves || 0;
+          totalShares += insights.shares || 0;
+
+          if (mediaItem.media_type === 'VIDEO') {
+            reelPlays += insights.reel_plays || 0;
+            videoWatchTime += insights.reel_watch_time || 0;
+          }
+        } catch (insightError) {
+          console.warn(`Could not fetch insights for media ${mediaItem.id}`);
+        }
+      }
+
+      // Calculate rates
+      const followersCount = userInfo.followers_count || 0;
+      const engagementRate = followersCount > 0 ? (totalEngagement / followersCount) * 100 : 0;
+      const followerGrowthRate = 0; // This would need historical data to calculate
+
+      return {
+        // Basic metrics
+        followers: followersCount,
+        following: userInfo.follows_count || 0,
+        posts: userInfo.media_count || 0,
+        
+        // Engagement metrics
+        totalImpressions,
+        totalReach,
+        totalEngagement,
+        engagementRate: Number(engagementRate.toFixed(2)),
+        
+        // Profile metrics
+        profileVisits: accountInsights.account_insights?.profile_visits || 0,
+        websiteClicks: accountInsights.account_insights?.website_clicks || 0,
+        
+        // Story metrics
+        storyViews: accountInsights.story_insights?.story_views || 0,
+        storyCompletionRate: accountInsights.story_insights?.story_completion_rate || 0,
+        
+        // Video metrics
+        reelPlays,
+        videoWatchTime,
+        
+        // Growth metrics
+        followerGrowthRate,
+        
+        // Calculated metrics
+        averageImpressions: media.length > 0 ? totalImpressions / media.length : 0,
+        averageEngagement: media.length > 0 ? totalEngagement / media.length : 0,
+        
+        // Additional insights
+        topPerformingPosts: media
+          .filter(m => m.like_count || m.comments_count)
+          .sort((a, b) => ((b.like_count || 0) + (b.comments_count || 0)) - ((a.like_count || 0) + (a.comments_count || 0)))
+          .slice(0, 5),
+          
+        lastSyncTime: new Date().toISOString()
+      };
+    } catch (error) {
+      console.error('Error calculating comprehensive analytics:', error);
+      throw error;
     }
   }
 
@@ -212,24 +404,39 @@ export class InstagramApiService {
             continue;
           }
 
-          // Get user info and media
-          const userInfo = await this.getUserInfo(account.accessToken);
-          const media = await this.getUserMedia(account.accessToken, 10);
+          // Get comprehensive analytics
+          const analytics = await this.getComprehensiveAnalytics(account.accessToken);
           
           // Update account info
           await storage.updateInstagramAccount(account.id, {
-            username: userInfo.username
+            username: analytics.username || account.username
           });
           
-          // Create analytics metrics
+          // Create comprehensive analytics metrics
           await storage.createAnalyticsMetric({
             organizationId,
             instagramAccountId: account.id,
             date: new Date(),
-            followers: userInfo.followers_count || 0,
-            following: userInfo.follows_count || 0,
-            posts: userInfo.media_count || 0,
-            metadata: { userInfo, recentMedia: media }
+            followers: analytics.followers,
+            following: analytics.following,
+            posts: analytics.posts,
+            impressions: analytics.totalImpressions,
+            reach: analytics.totalReach,
+            engagement: analytics.totalEngagement,
+            engagementRate: analytics.engagementRate.toString(),
+            metadata: {
+              profileVisits: analytics.profileVisits,
+              websiteClicks: analytics.websiteClicks,
+              storyViews: analytics.storyViews,
+              storyCompletionRate: analytics.storyCompletionRate,
+              reelPlays: analytics.reelPlays,
+              videoWatchTime: analytics.videoWatchTime,
+              followerGrowthRate: analytics.followerGrowthRate,
+              averageImpressions: analytics.averageImpressions,
+              averageEngagement: analytics.averageEngagement,
+              topPerformingPosts: analytics.topPerformingPosts,
+              lastSyncTime: analytics.lastSyncTime
+            }
           });
           
         } catch (error) {
