@@ -12,6 +12,28 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { generateVideoThumbnail } from "@/utils/videoThumbnail";
+import { FileText, File, Image, Video, Download, FileSpreadsheet, FileImage, FileArchive, FileCode } from "lucide-react";
+
+// Helper function to get appropriate file icon based on MIME type
+const getFileIcon = (mimeType: string, size: number = 48) => {
+  const className = `w-${size/4} h-${size/4} text-neutral-400`;
+  
+  if (mimeType.includes('pdf')) {
+    return <FileText className={className} style={{color: '#DC2626'}} />;
+  } else if (mimeType.includes('word') || mimeType.includes('document')) {
+    return <FileText className={className} style={{color: '#2563EB'}} />;
+  } else if (mimeType.includes('excel') || mimeType.includes('sheet')) {
+    return <FileSpreadsheet className={className} style={{color: '#059669'}} />;
+  } else if (mimeType.includes('powerpoint') || mimeType.includes('presentation')) {
+    return <FileImage className={className} style={{color: '#DC2626'}} />;
+  } else if (mimeType.includes('zip') || mimeType.includes('rar') || mimeType.includes('archive')) {
+    return <FileArchive className={className} />;
+  } else if (mimeType.includes('json') || mimeType.includes('javascript') || mimeType.includes('html') || mimeType.includes('css')) {
+    return <FileCode className={className} style={{color: '#7C3AED'}} />;
+  } else {
+    return <File className={className} />;
+  }
+};
 
 export default function Media() {
   const { user } = useAuth();
@@ -83,8 +105,13 @@ export default function Media() {
   const filteredAssets = Array.isArray(mediaAssets) ? mediaAssets.filter((asset: any) => {
     const matchesSearch = asset.originalName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          (asset.tags && asset.tags.some((tag: string) => tag.toLowerCase().includes(searchTerm.toLowerCase())));
-    const matchesType = filterType === 'all' || asset.mimeType.startsWith(filterType);
-    return matchesSearch && matchesType;
+    
+    const matchesFilter = filterType === 'all' ||
+                         (filterType === 'image' && asset.mimeType.startsWith('image/')) ||
+                         (filterType === 'video' && asset.mimeType.startsWith('video/')) ||
+                         (filterType === 'document' && !asset.mimeType.startsWith('image/') && !asset.mimeType.startsWith('video/') && !asset.mimeType.startsWith('audio/'));
+    
+    return matchesSearch && matchesFilter;
   }) : [];
 
   if (!currentOrganization) {
@@ -104,7 +131,7 @@ export default function Media() {
             Media Library
           </h1>
           <p className="text-neutral-600 mt-1" data-testid="text-media-description">
-            Manage your brand assets and content files
+            Upload and manage images, videos, documents, and other files
           </p>
         </div>
         <ObjectUploader
@@ -117,6 +144,7 @@ export default function Media() {
           <div className="flex items-center gap-2">
             <i className="fas fa-upload"></i>
             <span>Upload Files</span>
+            <span className="text-xs opacity-75">(Images, Videos, Documents, etc.)</span>
           </div>
         </ObjectUploader>
       </div>
@@ -194,8 +222,11 @@ export default function Media() {
                       </div>
                     </div>
                   ) : (
-                    <div className="w-full h-48 bg-neutral-100 rounded-t-lg flex items-center justify-center">
-                      <i className="fas fa-file text-neutral-400 text-4xl"></i>
+                    <div className="w-full h-48 bg-gradient-to-br from-neutral-50 to-neutral-100 rounded-t-lg flex flex-col items-center justify-center border-2 border-dashed border-neutral-200">
+                      {getFileIcon(asset.mimeType, 48)}
+                      <span className="text-xs text-neutral-500 mt-2 font-medium">
+                        {asset.mimeType.split('/')[1]?.toUpperCase() || 'FILE'}
+                      </span>
                     </div>
                   )}
                   
@@ -207,6 +238,13 @@ export default function Media() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
+                        <DropdownMenuItem 
+                          onClick={() => window.open(asset.url, '_blank')}
+                          data-testid={`button-download-${asset.id}`}
+                        >
+                          <Download className="h-4 w-4 mr-2" />
+                          Download
+                        </DropdownMenuItem>
                         <DropdownMenuItem 
                           onClick={() => {
                             if (confirm('Are you sure you want to delete this media file?')) {
@@ -261,7 +299,7 @@ export default function Media() {
               No media files found
             </h3>
             <p className="text-neutral-600 mb-6" data-testid="text-no-media-description">
-              Upload your first files to get started with your media library.
+              Upload images, videos, PDFs, documents, and other files to get started.
             </p>
             <ObjectUploader
               maxNumberOfFiles={5}
