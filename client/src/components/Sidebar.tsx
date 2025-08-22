@@ -36,10 +36,10 @@ const navigationItems = [
     label: 'Media Library',
   },
   {
-    id: 'instagram',
-    path: '/instagram',
-    icon: 'fab fa-instagram',
-    label: 'Instagram Posts',
+    id: 'content-catalog',
+    path: '/content-catalog',
+    icon: 'fas fa-calendar-alt',
+    label: 'Content Catalog',
   },
 ];
 
