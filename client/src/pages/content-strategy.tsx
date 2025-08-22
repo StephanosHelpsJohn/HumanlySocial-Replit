@@ -8,7 +8,9 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Edit3, Save, RefreshCw } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { useStore } from '@/store/useStore';
+import { Loader2, Edit3, Save, RefreshCw, FileText, Trash } from 'lucide-react';
 
 interface QuestionnaireData {
   // Business Goals & Objectives
@@ -76,13 +78,38 @@ export default function ContentStrategyPage() {
   const [generatedStrategy, setGeneratedStrategy] = useState<string>('');
   const [isEditing, setIsEditing] = useState(false);
   const [editedStrategy, setEditedStrategy] = useState<string>('');
+  const [currentStrategyId, setCurrentStrategyId] = useState<string | null>(null);
+  const [savedStrategies, setSavedStrategies] = useState<any[]>([]);
+  const [showSavedStrategies, setShowSavedStrategies] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
+  const { currentOrganization } = useStore();
+
+  // Load saved strategies
+  const loadSavedStrategies = async () => {
+    if (!currentOrganization?.id) return;
+    try {
+      const response = await apiRequest('GET', `/api/content-strategies/${currentOrganization.id}`, {});
+      const strategies = await response.json();
+      setSavedStrategies(strategies);
+    } catch (error) {
+      console.error('Error loading saved strategies:', error);
+    }
+  };
+
+  // Load saved strategies on component mount
+  React.useEffect(() => {
+    if (currentOrganization?.id) {
+      loadSavedStrategies();
+    }
+  }, [currentOrganization?.id]);
 
   const generateStrategyMutation = useMutation({
     mutationFn: async (data: QuestionnaireData) => {
+      const dataWithOrg = { ...data, organizationId: currentOrganization?.id };
       const response = await fetch('/api/content-strategy/generate', {
         method: 'POST',
-        body: JSON.stringify(data),
+        body: JSON.stringify(dataWithOrg),
         headers: {
           'Content-Type': 'application/json',
         },
@@ -98,10 +125,12 @@ export default function ContentStrategyPage() {
     onSuccess: (data: any) => {
       setGeneratedStrategy(data.strategy);
       setEditedStrategy(data.strategy);
+      setCurrentStrategyId(data.savedStrategyId);
       toast({
         title: "Content Strategy Generated!",
-        description: "Your personalized content strategy is ready.",
+        description: data.isDemo ? "Demo strategy generated and saved!" : "Your personalized content strategy has been generated and saved!",
       });
+      loadSavedStrategies(); // Refresh the saved strategies list
     },
     onError: async (error: any) => {
       console.error("Strategy generation error:", error);
@@ -147,17 +176,49 @@ export default function ContentStrategyPage() {
     generateStrategyMutation.mutate(formData);
   };
 
-  const handleSaveEdit = () => {
-    setGeneratedStrategy(editedStrategy);
-    setIsEditing(false);
-    toast({
-      title: "Strategy Updated",
-      description: "Your content strategy has been saved.",
-    });
+  const handleSaveEdit = async () => {
+    if (!currentStrategyId) {
+      setGeneratedStrategy(editedStrategy);
+      setIsEditing(false);
+      return;
+    }
+
+    try {
+      const response = await apiRequest('PUT', `/api/content-strategies/${currentStrategyId}`, {
+        content: editedStrategy,
+        title: `Content Strategy - ${new Date().toLocaleDateString()}`
+      });
+      
+      setGeneratedStrategy(editedStrategy);
+      setIsEditing(false);
+      toast({
+        title: "Strategy Updated",
+        description: "Your content strategy has been saved to the database.",
+      });
+      loadSavedStrategies();
+    } catch (error) {
+      console.error('Error saving strategy:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save strategy changes.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleRegenerate = () => {
     generateStrategyMutation.mutate(formData);
+  };
+
+  const loadSavedStrategy = (strategy: any) => {
+    setGeneratedStrategy(strategy.content);
+    setEditedStrategy(strategy.content);
+    setCurrentStrategyId(strategy.id);
+    setShowSavedStrategies(false);
+    toast({
+      title: "Strategy Loaded",
+      description: `Loaded: ${strategy.title}`,
+    });
   };
 
   return (
@@ -170,7 +231,53 @@ export default function ContentStrategyPage() {
         <p className="font-body text-lg text-gray-600">
           Answer the questions below to generate your personalized social media content strategy
         </p>
+        
+        {savedStrategies.length > 0 && (
+          <div className="flex items-center justify-center gap-4">
+            <Button 
+              variant="outline" 
+              onClick={() => setShowSavedStrategies(!showSavedStrategies)}
+              data-testid="button-toggle-saved-strategies"
+            >
+              <FileText className="h-4 w-4 mr-2" />
+              {showSavedStrategies ? 'Hide' : 'View'} Saved Strategies ({savedStrategies.length})
+            </Button>
+          </div>
+        )}
       </div>
+
+      {/* Saved Strategies */}
+      {showSavedStrategies && (
+        <Card className="card-humanly">
+          <CardHeader>
+            <CardTitle className="font-hero text-2xl text-deep-space">Saved Strategies</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4">
+              {savedStrategies.map((strategy) => (
+                <div key={strategy.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-deep-space">{strategy.title}</h4>
+                    <p className="text-sm text-gray-600">
+                      Created: {new Date(strategy.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => loadSavedStrategy(strategy)}
+                      data-testid={`button-load-strategy-${strategy.id}`}
+                    >
+                      Load
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Questionnaire */}

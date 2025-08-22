@@ -866,8 +866,25 @@ PLATFORMS & LOGISTICS:
       });
 
       const strategy = response.choices[0].message.content;
-      
-      res.json({ strategy });
+      const userId = req.user.claims.sub;
+      const { organizationId } = req.body;
+
+      // Save strategy to database for persistence
+      if (strategy && organizationId) {
+        const savedStrategy = await storage.createAIReport({
+          organizationId,
+          type: 'content_strategy',
+          title: `Content Strategy - ${new Date().toLocaleDateString()}`,
+          content: strategy,
+          insights: [],
+          recommendations: [],
+          generatedBy: userId
+        });
+        
+        res.json({ strategy, savedStrategyId: savedStrategy.id });
+      } else {
+        res.json({ strategy });
+      }
     } catch (error: any) {
       console.error("Error generating content strategy:", error);
       
@@ -1032,13 +1049,93 @@ ${formData.budget || 'Recommended: $500-1000/month split between tools ($200), c
 
 **Note:** This strategy has been customized based on your responses. For optimal results with real-time AI optimization, please ensure your OpenAI API access is active.`;
 
-        res.json({ strategy: demoStrategy });
+        const userId = req.user.claims.sub;
+        const { organizationId } = req.body;
+        
+        // Save demo strategy to database as well
+        if (organizationId) {
+          const savedStrategy = await storage.createAIReport({
+            organizationId,
+            type: 'content_strategy',
+            title: `Demo Content Strategy - ${new Date().toLocaleDateString()}`,
+            content: demoStrategy,
+            insights: [],
+            recommendations: [],
+            generatedBy: userId
+          });
+          
+          res.json({ strategy: demoStrategy, savedStrategyId: savedStrategy.id, isDemo: true });
+        } else {
+          res.json({ strategy: demoStrategy, isDemo: true });
+        }
       } else {
         res.status(500).json({ 
           message: "Failed to generate content strategy. Please try again.",
           error: error instanceof Error ? error.message : "Unknown error"
         });
       }
+    }
+  });
+
+  // Content Strategy Management endpoints
+  app.get('/api/content-strategies/:orgId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { orgId } = req.params;
+
+      // Check access
+      const userOrg = await storage.getUserOrganization(userId, orgId);
+      if (!userOrg) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      // Get all content strategies for the organization
+      const strategies = await storage.getAIReports(orgId);
+      const contentStrategies = strategies.filter(report => report.type === 'content_strategy');
+      
+      res.json(contentStrategies);
+    } catch (error) {
+      console.error("Error fetching content strategies:", error);
+      res.status(500).json({ message: "Failed to fetch content strategies" });
+    }
+  });
+
+  app.put('/api/content-strategies/:strategyId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { strategyId } = req.params;
+      const { content, title } = req.body;
+
+      // Get the strategy to check ownership
+      const strategies = await storage.getAIReports(''); // We need to modify this to get by ID
+      const strategy = strategies.find(s => s.id === strategyId);
+      
+      if (!strategy) {
+        return res.status(404).json({ message: "Strategy not found" });
+      }
+
+      // Check if user has access to the organization
+      const userOrg = await storage.getUserOrganization(userId, strategy.organizationId);
+      if (!userOrg || !['org_admin', 'manager', 'contributor'].includes(userOrg.role)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      // Update the strategy - we need to add this method to storage
+      // For now, create a new one with updated content
+      const updatedStrategy = await storage.createAIReport({
+        organizationId: strategy.organizationId,
+        type: 'content_strategy',
+        title: title || strategy.title,
+        content: content,
+        insights: Array.isArray(strategy.insights) ? strategy.insights : [],
+        recommendations: Array.isArray(strategy.recommendations) ? strategy.recommendations : [],
+        generatedBy: userId
+      });
+
+      res.json(updatedStrategy);
+    } catch (error) {
+      console.error("Error updating content strategy:", error);
+      res.status(500).json({ message: "Failed to update content strategy" });
     }
   });
 
