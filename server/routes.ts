@@ -403,6 +403,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete('/api/media/:mediaId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { mediaId } = req.params;
+
+      // Get the media asset to check permissions
+      const mediaAsset = await storage.getMediaAsset(mediaId);
+      if (!mediaAsset) {
+        return res.status(404).json({ message: "Media not found" });
+      }
+
+      // Check if user has access to the organization
+      const userOrg = await storage.getUserOrganization(userId, mediaAsset.organizationId);
+      if (!userOrg || !['org_admin', 'manager', 'contributor'].includes(userOrg.role)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      // Delete from storage
+      await storage.deleteMediaAsset(mediaId);
+
+      res.json({ message: "Media deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting media:", error);
+      res.status(500).json({ message: "Failed to delete media" });
+    }
+  });
+
   // Instagram posts routes
   app.get('/api/posts/:orgId', isAuthenticated, async (req: any, res) => {
     try {

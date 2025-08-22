@@ -9,11 +9,15 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
+import { generateVideoThumbnail } from "@/utils/videoThumbnail";
 
 export default function Media() {
   const { user } = useAuth();
   const { currentOrganization } = useStore();
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('all');
 
@@ -28,6 +32,26 @@ export default function Media() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/media', currentOrganization?.id] });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (mediaId: string) => {
+      return await apiRequest('DELETE', `/api/media/${mediaId}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/media', currentOrganization?.id] });
+      toast({
+        title: "Success",
+        description: "Media file deleted successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: "Failed to delete media file",
+        variant: "destructive",
+      });
     },
   });
 
@@ -56,12 +80,12 @@ export default function Media() {
     }
   };
 
-  const filteredAssets = mediaAssets?.filter((asset: any) => {
+  const filteredAssets = Array.isArray(mediaAssets) ? mediaAssets.filter((asset: any) => {
     const matchesSearch = asset.originalName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         asset.tags.some((tag: string) => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+                         (asset.tags && asset.tags.some((tag: string) => tag.toLowerCase().includes(searchTerm.toLowerCase())));
     const matchesType = filterType === 'all' || asset.mimeType.startsWith(filterType);
     return matchesSearch && matchesType;
-  }) || [];
+  }) : [];
 
   if (!currentOrganization) {
     return (
@@ -155,8 +179,19 @@ export default function Media() {
                       className="w-full h-48 object-cover rounded-t-lg"
                     />
                   ) : asset.mimeType.startsWith('video/') ? (
-                    <div className="w-full h-48 bg-neutral-900 rounded-t-lg flex items-center justify-center">
-                      <i className="fas fa-play-circle text-white text-4xl"></i>
+                    <div className="relative w-full h-48 bg-neutral-900 rounded-t-lg flex items-center justify-center">
+                      {asset.thumbnailUrl ? (
+                        <img
+                          src={asset.thumbnailUrl}
+                          alt={`${asset.originalName} thumbnail`}
+                          className="w-full h-48 object-cover rounded-t-lg"
+                        />
+                      ) : (
+                        <i className="fas fa-play-circle text-white text-4xl"></i>
+                      )}
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <i className="fas fa-play-circle text-white text-4xl opacity-80"></i>
+                      </div>
                     </div>
                   ) : (
                     <div className="w-full h-48 bg-neutral-100 rounded-t-lg flex items-center justify-center">
@@ -165,9 +200,27 @@ export default function Media() {
                   )}
                   
                   <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button size="sm" variant="secondary" data-testid={`button-more-options-${asset.id}`}>
-                      <i className="fas fa-ellipsis-v"></i>
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button size="sm" variant="secondary" data-testid={`button-more-options-${asset.id}`}>
+                          <i className="fas fa-ellipsis-v"></i>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem 
+                          onClick={() => {
+                            if (confirm('Are you sure you want to delete this media file?')) {
+                              deleteMutation.mutate(asset.id);
+                            }
+                          }}
+                          className="text-red-600 focus:text-red-600"
+                          data-testid={`button-delete-${asset.id}`}
+                        >
+                          <i className="fas fa-trash mr-2"></i>
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
                 
