@@ -1,39 +1,138 @@
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { AnalyticsMetric } from '@/types';
+import { useState } from 'react';
 
 interface MetricsOverviewProps {
   metrics?: AnalyticsMetric;
 }
 
-// Simple line chart component
-function MiniLineChart({ data, color }: { data: number[], color: string }) {
-  const width = 80;
-  const height = 30;
+type TimePeriod = '1w' | '1m' | '3m' | 'custom';
+
+// Robust line chart component
+function RobustLineChart({ 
+  data, 
+  labels, 
+  color, 
+  title, 
+  period 
+}: { 
+  data: number[], 
+  labels: string[], 
+  color: string, 
+  title: string,
+  period: TimePeriod 
+}) {
+  const width = 300;
+  const height = 150;
+  const padding = { top: 20, right: 20, bottom: 40, left: 40 };
+  const chartWidth = width - padding.left - padding.right;
+  const chartHeight = height - padding.top - padding.bottom;
+  
   const max = Math.max(...data);
   const min = Math.min(...data);
   const range = max - min || 1;
   
+  // Generate chart points
   const points = data.map((value, index) => {
-    const x = (index / (data.length - 1)) * width;
-    const y = height - ((value - min) / range) * height;
-    return `${x},${y}`;
-  }).join(' ');
+    const x = padding.left + (index / (data.length - 1)) * chartWidth;
+    const y = padding.top + (1 - (value - min) / range) * chartHeight;
+    return { x, y, value };
+  });
+  
+  const pathPoints = points.map(p => `${p.x},${p.y}`).join(' ');
+  
+  // Generate grid lines
+  const gridLines = [];
+  const numGridLines = 4;
+  for (let i = 0; i <= numGridLines; i++) {
+    const y = padding.top + (i / numGridLines) * chartHeight;
+    gridLines.push(
+      <line
+        key={`grid-${i}`}
+        x1={padding.left}
+        y1={y}
+        x2={padding.left + chartWidth}
+        y2={y}
+        stroke="#f0f0f0"
+        strokeWidth="1"
+      />
+    );
+  }
 
   return (
-    <svg width={width} height={height} className="ml-2">
-      <polyline
-        points={points}
-        fill="none"
-        stroke={color}
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <div className="w-full">
+      <svg width={width} height={height} className="w-full">
+        {/* Grid lines */}
+        {gridLines}
+        
+        {/* Chart line */}
+        <polyline
+          points={pathPoints}
+          fill="none"
+          stroke={color}
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        
+        {/* Data points */}
+        {points.map((point, index) => (
+          <circle
+            key={index}
+            cx={point.x}
+            cy={point.y}
+            r="4"
+            fill={color}
+            className="hover:r-6 transition-all cursor-pointer"
+          >
+            <title>{`${labels[index]}: ${point.value.toLocaleString()}`}</title>
+          </circle>
+        ))}
+        
+        {/* X-axis labels */}
+        {labels.map((label, index) => {
+          const x = padding.left + (index / (labels.length - 1)) * chartWidth;
+          return (
+            <text
+              key={index}
+              x={x}
+              y={height - 10}
+              textAnchor="middle"
+              fontSize="10"
+              fill="#666"
+            >
+              {label}
+            </text>
+          );
+        })}
+        
+        {/* Y-axis labels */}
+        {[0, 1, 2, 3, 4].map(i => {
+          const y = padding.top + (i / 4) * chartHeight;
+          const value = min + (1 - i / 4) * range;
+          return (
+            <text
+              key={i}
+              x={padding.left - 10}
+              y={y + 3}
+              textAnchor="end"
+              fontSize="10"
+              fill="#666"
+            >
+              {value > 1000 ? `${(value/1000).toFixed(1)}K` : Math.round(value)}
+            </text>
+          );
+        })}
+      </svg>
+    </div>
   );
 }
 
 export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
+  const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('1w');
+  const [selectedMetric, setSelectedMetric] = useState<number | null>(null);
+
   // Helper function to format large numbers
   const formatNumber = (num: number) => {
     if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
@@ -44,11 +143,41 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
   // Get metadata from Instagram sync
   const metadata = metrics?.metadata || {};
 
-  // Generate sample trend data for each metric (last 7 days)
-  const generateTrendData = (baseValue: number, trend: 'up' | 'down' | 'stable') => {
+  // Generate time labels based on period
+  const generateTimeLabels = (period: TimePeriod) => {
+    const labels = [];
+    const now = new Date();
+    
+    if (period === '1w') {
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date(now);
+        date.setDate(date.getDate() - i);
+        labels.push(date.toLocaleDateString('en-US', { weekday: 'short' }));
+      }
+    } else if (period === '1m') {
+      for (let i = 29; i >= 0; i -= 4) {
+        const date = new Date(now);
+        date.setDate(date.getDate() - i);
+        labels.push(date.getDate().toString());
+      }
+    } else if (period === '3m') {
+      for (let i = 11; i >= 0; i--) {
+        const date = new Date(now);
+        date.setMonth(date.getMonth() - i);
+        labels.push(date.toLocaleDateString('en-US', { month: 'short' }));
+      }
+    }
+    
+    return labels;
+  };
+
+  // Generate sample trend data based on period
+  const generateTrendData = (baseValue: number, trend: 'up' | 'down' | 'stable', period: TimePeriod) => {
+    const dataPoints = period === '1w' ? 7 : period === '1m' ? 8 : 12;
     const data = [];
     let current = baseValue * 0.85; // Start 15% lower
-    for (let i = 0; i < 7; i++) {
+    
+    for (let i = 0; i < dataPoints; i++) {
       if (trend === 'up') {
         current += (Math.random() * 0.1 + 0.05) * baseValue; // 5-15% increase
       } else if (trend === 'down') {
@@ -77,7 +206,8 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       change: '+0%',
       icon: '👥',
       iconBg: 'bg-green-100',
-      chartData: generateTrendData(followerCount, 'stable'),
+      baseValue: followerCount,
+      trend: 'stable' as const,
       chartColor: '#10b981',
     },
     {
@@ -86,7 +216,8 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       change: '+2.3%',
       icon: '💜',
       iconBg: 'bg-purple-100',
-      chartData: generateTrendData(engagementRate, 'up'),
+      baseValue: engagementRate,
+      trend: 'up' as const,
       chartColor: '#8b5cf6',
     },
     {
@@ -95,7 +226,8 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       change: '+18.1%',
       icon: '👁️',
       iconBg: 'bg-blue-100',
-      chartData: generateTrendData(impressions, 'up'),
+      baseValue: impressions,
+      trend: 'up' as const,
       chartColor: '#3b82f6',
     },
     {
@@ -104,7 +236,8 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       change: '+12.5%',
       icon: '🎯',
       iconBg: 'bg-orange-100',
-      chartData: generateTrendData(reach, 'up'),
+      baseValue: reach,
+      trend: 'up' as const,
       chartColor: '#f59e0b',
     },
     {
@@ -113,7 +246,8 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       change: '+15.2%',
       icon: '👤',
       iconBg: 'bg-teal-100',
-      chartData: generateTrendData(profileVisits, 'up'),
+      baseValue: profileVisits,
+      trend: 'up' as const,
       chartColor: '#14b8a6',
     },
     {
@@ -122,7 +256,8 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       change: '+7.8%',
       icon: '🔗',
       iconBg: 'bg-blue-100',
-      chartData: generateTrendData(websiteClicks, 'up'),
+      baseValue: websiteClicks,
+      trend: 'up' as const,
       chartColor: '#3b82f6',
     },
     {
@@ -131,7 +266,8 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       change: '+9.4%',
       icon: '⚪',
       iconBg: 'bg-purple-100',
-      chartData: generateTrendData(storyViews, 'up'),
+      baseValue: storyViews,
+      trend: 'up' as const,
       chartColor: '#a855f7',
     },
     {
@@ -140,44 +276,132 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       change: '+2.1%',
       icon: '✅',
       iconBg: 'bg-green-100',
-      chartData: generateTrendData(storyCompletion, 'up'),
+      baseValue: storyCompletion,
+      trend: 'up' as const,
       chartColor: '#22c55e',
     },
   ];
 
   return (
     <div className="space-y-6">
+      {/* Time Period Controls */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-gray-900">Analytics Overview</h2>
+        <div className="flex items-center space-x-2">
+          <Button
+            size="sm"
+            variant={selectedPeriod === '1w' ? 'default' : 'outline'}
+            onClick={() => setSelectedPeriod('1w')}
+            className="px-3 py-1 text-sm"
+          >
+            1 Week
+          </Button>
+          <Button
+            size="sm"
+            variant={selectedPeriod === '1m' ? 'default' : 'outline'}
+            onClick={() => setSelectedPeriod('1m')}
+            className="px-3 py-1 text-sm"
+          >
+            1 Month
+          </Button>
+          <Button
+            size="sm"
+            variant={selectedPeriod === '3m' ? 'default' : 'outline'}
+            onClick={() => setSelectedPeriod('3m')}
+            className="px-3 py-1 text-sm"
+          >
+            3 Months
+          </Button>
+          <Button
+            size="sm"
+            variant={selectedPeriod === 'custom' ? 'default' : 'outline'}
+            onClick={() => setSelectedPeriod('custom')}
+            className="px-3 py-1 text-sm"
+          >
+            Custom
+          </Button>
+        </div>
+      </div>
+
       {/* Metrics Grid - 2 rows, 4 columns */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {metricCards.map((metric, index) => (
-          <Card key={index} className="bg-white shadow-sm border border-gray-100 rounded-2xl hover:shadow-md transition-shadow" data-testid={`metric-card-${index}`}>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-600 mb-1" data-testid={`metric-title-${index}`}>
-                    {metric.title}
-                  </p>
-                  <div className="flex items-center">
-                    <p className="text-3xl font-bold text-gray-900" data-testid={`metric-value-${index}`}>
+        {metricCards.map((metric, index) => {
+          const isSelected = selectedMetric === index;
+          return (
+            <Card 
+              key={index} 
+              className={`bg-white shadow-sm border hover:shadow-md transition-all cursor-pointer ${
+                isSelected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-100'
+              } rounded-2xl`}
+              onClick={() => setSelectedMetric(isSelected ? null : index)}
+              data-testid={`metric-card-${index}`}
+            >
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-gray-600 mb-1" data-testid={`metric-title-${index}`}>
+                      {metric.title}
+                    </p>
+                    <p className="text-2xl font-bold text-gray-900" data-testid={`metric-value-${index}`}>
                       {metric.value}
                     </p>
-                    <MiniLineChart data={metric.chartData} color={metric.chartColor} />
+                  </div>
+                  <div className={`w-8 h-8 ${metric.iconBg} rounded-lg flex items-center justify-center text-sm`}>
+                    {metric.icon}
                   </div>
                 </div>
-                <div className={`w-10 h-10 ${metric.iconBg} rounded-lg flex items-center justify-center text-lg`}>
-                  {metric.icon}
+
+                {/* Robust Line Chart */}
+                <RobustLineChart
+                  data={generateTrendData(metric.baseValue, metric.trend, selectedPeriod)}
+                  labels={generateTimeLabels(selectedPeriod)}
+                  color={metric.chartColor}
+                  title={metric.title}
+                  period={selectedPeriod}
+                />
+
+                <div className="flex items-center space-x-2 mt-3">
+                  <span className="text-sm font-semibold text-green-600" data-testid={`metric-change-${index}`}>
+                    {metric.change}
+                  </span>
+                  <span className="text-sm text-gray-500">vs last month</span>
                 </div>
-              </div>
-              <div className="flex items-center space-x-2">
-                <span className="text-sm font-semibold text-green-600" data-testid={`metric-change-${index}`}>
-                  {metric.change}
-                </span>
-                <span className="text-sm text-gray-500">vs last month</span>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
+
+      {/* Expanded View */}
+      {selectedMetric !== null && (
+        <Card className="bg-white shadow-lg border-2 border-blue-500 rounded-2xl">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <h3 className="text-xl font-bold text-gray-900">
+                {metricCards[selectedMetric].title} - Detailed View
+              </h3>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setSelectedMetric(null)}
+              >
+                ✕
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="h-64">
+              <RobustLineChart
+                data={generateTrendData(metricCards[selectedMetric].baseValue, metricCards[selectedMetric].trend, selectedPeriod)}
+                labels={generateTimeLabels(selectedPeriod)}
+                color={metricCards[selectedMetric].chartColor}
+                title={metricCards[selectedMetric].title}
+                period={selectedPeriod}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
