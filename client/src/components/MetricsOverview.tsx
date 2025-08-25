@@ -28,7 +28,7 @@ function RobustLineChart({
 }) {
   const width = 300;
   const height = 150;
-  const padding = { top: 20, right: 20, bottom: 40, left: 40 };
+  const padding = { top: 20, right: 30, bottom: 40, left: 40 };
   const chartWidth = width - padding.left - padding.right;
   const chartHeight = height - padding.top - padding.bottom;
   
@@ -95,7 +95,10 @@ function RobustLineChart({
         
         {/* X-axis labels */}
         {labels.map((label, index) => {
-          const x = padding.left + (index / (labels.length - 1)) * chartWidth;
+          // For 3 months, ensure even spacing and visibility
+          const x = labels.length === 1 ? 
+            padding.left + chartWidth / 2 : 
+            padding.left + (index / (labels.length - 1)) * chartWidth;
           return (
             <text
               key={index}
@@ -167,7 +170,7 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
         labels.push(date.getDate().toString());
       }
     } else if (period === '3m') {
-      // Show the previous 3 months
+      // Show the previous 3 months (current month and 2 previous months)
       for (let i = 2; i >= 0; i--) {
         const date = new Date(now);
         date.setMonth(date.getMonth() - i);
@@ -203,7 +206,7 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
     } else if (period === '1m') {
       dataPoints = 8;
     } else if (period === '3m') {
-      dataPoints = 3; // 3 months
+      dataPoints = 3; // Exactly 3 months
     } else if (period === 'custom' && customStartDate && customEndDate) {
       const daysDiff = Math.ceil((customEndDate.getTime() - customStartDate.getTime()) / (1000 * 60 * 60 * 24));
       dataPoints = Math.min(daysDiff + 1, 12); // Cap at 12 data points
