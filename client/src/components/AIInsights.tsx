@@ -26,31 +26,31 @@ export default function AIInsights({ reports }: AIInsightsProps) {
   const insights = latestReport?.insights || [];
   const recommendations = latestReport?.recommendations || [];
 
-  // Default insights when no AI reports exist
+  // Default insights matching the image
   const defaultInsights = [
     {
-      icon: 'fas fa-arrow-up',
-      color: 'text-hs-accent',
-      bgColor: 'bg-hs-accent/5',
-      borderColor: 'border-hs-accent/20',
-      title: 'Peak Engagement Time',
-      description: 'Your audience is most active on Wednesdays at 3:00 PM. Consider posting during this window for maximum reach.',
+      icon: '📈',
+      bgColor: 'bg-green-50',
+      borderColor: 'border-green-200',
+      number: 1,
+      title: 'Insight 1',
+      description: 'Your audience is most active on weekdays',
     },
     {
-      icon: 'fas fa-hashtag',
-      color: 'text-hs-secondary',
-      bgColor: 'bg-hs-secondary/5',
-      borderColor: 'border-hs-secondary/20',
-      title: 'Trending Hashtags',
-      description: '#sustainability #ecolife #greenliving are performing 40% better than average for your content.',
+      icon: '🎯',
+      bgColor: 'bg-purple-50',
+      borderColor: 'border-purple-200', 
+      number: 2,
+      title: 'Insight 2',
+      description: 'Educational content about sustainability performs 25% better',
     },
     {
-      icon: 'fas fa-lightbulb',
-      color: 'text-hs-primary',
-      bgColor: 'bg-hs-primary/5',
-      borderColor: 'border-hs-primary/20',
-      title: 'Content Suggestion',
-      description: 'Behind-the-scenes content gets 67% more engagement. Try sharing your process!',
+      icon: '💡',
+      bgColor: 'bg-blue-50',
+      borderColor: 'border-blue-200',
+      number: 3,
+      title: 'Insight 3', 
+      description: 'User-generated content drives 60% more engagement',
     },
   ];
 
@@ -66,34 +66,34 @@ export default function AIInsights({ reports }: AIInsightsProps) {
     : defaultInsights;
 
   return (
-    <Card className="shadow-sm border border-gray-200">
-      <CardHeader>
-        <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 bg-gradient-to-r from-hs-primary to-hs-secondary rounded-lg flex items-center justify-center">
-            <i className="fas fa-brain text-white text-sm"></i>
+    <Card className="bg-white shadow-sm border border-gray-100 rounded-2xl">
+      <CardHeader className="pb-4">
+        <div className="flex items-center space-x-3">
+          <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+            <span className="text-white text-sm">🤖</span>
           </div>
-          <CardTitle className="text-lg font-semibold text-neutral-800" data-testid="text-ai-insights-title">
+          <CardTitle className="text-xl font-bold text-gray-900" data-testid="text-ai-insights-title">
             AI Insights
           </CardTitle>
         </div>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {displayInsights.slice(0, 3).map((insight, index) => (
+          {defaultInsights.map((insight, index) => (
             <div 
               key={index}
-              className={`p-4 ${insight.bgColor} border ${insight.borderColor} rounded-lg`}
+              className={`p-4 ${insight.bgColor} border ${insight.borderColor} rounded-xl`}
               data-testid={`ai-insight-${index}`}
             >
               <div className="flex items-start space-x-3">
-                <div className={`w-6 h-6 ${insight.bgColor} rounded-full flex items-center justify-center mt-0.5`}>
-                  <i className={`${insight.icon} ${insight.color} text-xs`}></i>
+                <div className="w-6 h-6 flex items-center justify-center mt-0.5">
+                  <span className="text-lg">{insight.icon}</span>
                 </div>
-                <div>
-                  <p className="text-sm font-medium text-neutral-800" data-testid={`insight-title-${index}`}>
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-gray-900 mb-1" data-testid={`insight-title-${index}`}>
                     {insight.title}
                   </p>
-                  <p className="text-xs text-neutral-600 mt-1" data-testid={`insight-description-${index}`}>
+                  <p className="text-sm text-gray-600" data-testid={`insight-description-${index}`}>
                     {insight.description}
                   </p>
                 </div>
@@ -101,22 +101,6 @@ export default function AIInsights({ reports }: AIInsightsProps) {
             </div>
           ))}
         </div>
-
-        <Button 
-          onClick={() => generateReportMutation.mutate('content_strategy')}
-          disabled={generateReportMutation.isPending}
-          className="w-full mt-4 bg-gradient-to-r from-hs-primary to-hs-secondary text-white hover:opacity-90 transition-opacity text-sm font-medium"
-          data-testid="button-generate-strategy"
-        >
-          {generateReportMutation.isPending ? (
-            <>
-              <i className="fas fa-spinner fa-spin mr-2"></i>
-              Generating...
-            </>
-          ) : (
-            'Generate Content Strategy'
-          )}
-        </Button>
       </CardContent>
     </Card>
   );

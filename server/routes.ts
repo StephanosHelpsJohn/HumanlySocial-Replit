@@ -1279,6 +1279,10 @@ function generateDemoAnalyticsData() {
       engagementRate: Math.round(engagementRate * 100) / 100,
       metadata: {
         source: 'demo_data',
+        profileVisits: Math.floor(Math.random() * 500) + 200,
+        websiteClicks: Math.floor(Math.random() * 100) + 50,
+        storyViews: Math.floor(Math.random() * 300) + 100,
+        storyCompletionRate: Math.random() * 20 + 60, // 60-80%
         topPost: posts > 0 ? {
           caption: "Check out this amazing sunset! 🌅 #photography #sunset #nature",
           likes: Math.floor(engagement * 0.8),
