@@ -237,7 +237,7 @@ export default function InstagramPage() {
                       Step-by-Step Setup Wizard
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-[800px] max-h-[80vh] overflow-y-auto">
+                  <DialogContent className="sm:max-w-[800px] max-h-[80vh] overflow-y-auto bg-white">
                     <DialogHeader>
                       <DialogTitle className="font-hero text-2xl">Instagram OAuth Setup Wizard</DialogTitle>
                       <DialogDescription>
