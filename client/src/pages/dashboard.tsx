@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useStore } from "@/store/useStore";
@@ -11,6 +12,15 @@ import ChatPreview from "@/components/ChatPreview";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -18,8 +28,56 @@ export default function Dashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Demo mode state
+  const [demoMode, setDemoMode] = useState(false);
+  
+  // Manual data entry state
+  const [manualEntryOpen, setManualEntryOpen] = useState(false);
+
+  // Manual entry form schema
+  const manualEntrySchema = z.object({
+    followers: z.string().min(1, "Followers is required"),
+    following: z.string().min(1, "Following is required"),
+    posts: z.string().min(1, "Posts is required"),
+    impressions: z.string().min(1, "Impressions is required"),
+    reach: z.string().min(1, "Reach is required"),
+    engagement: z.string().min(1, "Engagement is required"),
+    engagementRate: z.string().min(1, "Engagement rate is required"),
+  });
+
+  const manualEntryForm = useForm<z.infer<typeof manualEntrySchema>>({
+    resolver: zodResolver(manualEntrySchema),
+    defaultValues: {
+      followers: "",
+      following: "",
+      posts: "",
+      impressions: "",
+      reach: "",
+      engagement: "",
+      engagementRate: "",
+    },
+  });
+
+  // Manual entry mutation
+  const manualEntryMutation = useMutation({
+    mutationFn: (data: z.infer<typeof manualEntrySchema>) => 
+      apiRequest(`/api/analytics/${currentOrganization?.id}/manual-entry`, 'POST', data),
+    onSuccess: () => {
+      toast({ title: "Success", description: "Instagram metrics saved successfully!" });
+      queryClient.invalidateQueries({ queryKey: ['/api/analytics'] });
+      setManualEntryOpen(false);
+      manualEntryForm.reset();
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to save Instagram metrics", variant: "destructive" });
+    }
+  });
+
   const { data: metrics } = useQuery({
-    queryKey: ['/api/analytics', currentOrganization?.id, 'metrics'],
+    queryKey: ['/api/analytics', currentOrganization?.id, 'metrics', demoMode ? 'demo' : 'real'],
+    queryFn: demoMode 
+      ? () => fetch(`/api/analytics/${currentOrganization?.id}/demo`).then(res => res.json())
+      : undefined,
     enabled: !!currentOrganization?.id,
   });
 
@@ -84,7 +142,7 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="flex items-center space-x-6">
-          <div className="bg-white px-4 py-3 rounded-2xl border-3 border-deep-space shadow-md">
+          <div className="bg-white px-4 py-3 rounded-2xl border-3 border-deep-space shadow-md flex items-center space-x-4">
             <div className="text-sm font-body text-deep-space/60">
               Last sync: <span className="font-semibold text-deep-space" data-testid="text-last-sync">
                 {(metrics as any)?.latest?.metadata?.lastSyncTime ? 
@@ -92,6 +150,15 @@ export default function Dashboard() {
                   'Never synced'
                 }
               </span>
+              {demoMode && <Badge variant="secondary" className="ml-2">Demo Mode</Badge>}
+            </div>
+            <div className="flex items-center space-x-2">
+              <span className="text-sm font-body text-deep-space">Demo</span>
+              <Switch 
+                checked={demoMode} 
+                onCheckedChange={setDemoMode}
+                data-testid="switch-demo-mode"
+              />
             </div>
           </div>
           <Button 
@@ -109,8 +176,32 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* Demo Mode Alert */}
+      {demoMode && (
+        <Alert className="bg-electric-violet/10 border-electric-violet/30 border-3 rounded-2xl shadow-lg">
+          <div className="flex items-center space-x-4">
+            <div className="bg-electric-violet/20 p-3 rounded-full">
+              <i className="fas fa-flask text-2xl text-electric-violet"></i>
+            </div>
+            <div className="flex-1">
+              <h3 className="font-hero text-lg text-deep-space">Demo Mode Active</h3>
+              <AlertDescription className="text-deep-space/70 font-body">
+                You're viewing realistic sample Instagram analytics data. This shows exactly how your dashboard will look once connected!
+              </AlertDescription>
+            </div>
+            <Button 
+              onClick={() => setDemoMode(false)}
+              variant="outline"
+              className="border-electric-violet text-electric-violet hover:bg-electric-violet hover:text-white"
+            >
+              Exit Demo
+            </Button>
+          </div>
+        </Alert>
+      )}
+
       {/* Instagram Connection Status */}
-      {!hasInstagramAccounts ? (
+      {!hasInstagramAccounts && !demoMode ? (
         <Alert className="bg-bubblegum-pink/10 border-bubblegum-pink/30 border-3 rounded-2xl shadow-lg">
           <div className="flex items-center space-x-4">
             <div className="bg-bubblegum-pink/20 p-3 rounded-full">
@@ -122,14 +213,162 @@ export default function Dashboard() {
                 Connect your Instagram account to start tracking your performance with real analytics data.
               </AlertDescription>
             </div>
-            <Button 
-              onClick={() => window.location.href = `/api/auth/instagram?organizationId=${currentOrganization?.id}`}
-              className="bg-bubblegum-pink hover:bg-electric-violet text-white font-hero px-6 py-3 rounded-2xl border-2 border-deep-space shadow-md hover:shadow-lg transition-all duration-300"
-              data-testid="button-connect-instagram"
-            >
-              <i className="fab fa-instagram mr-2"></i>
-              CONNECT INSTAGRAM
-            </Button>
+            <div className="flex space-x-3">
+              <Button 
+                onClick={() => window.location.href = `/api/auth/instagram?organizationId=${currentOrganization?.id}`}
+                className="bg-bubblegum-pink hover:bg-electric-violet text-white font-hero px-6 py-3 rounded-2xl border-2 border-deep-space shadow-md hover:shadow-lg transition-all duration-300"
+                data-testid="button-connect-instagram"
+              >
+                <i className="fab fa-instagram mr-2"></i>
+                CONNECT INSTAGRAM
+              </Button>
+              <Button 
+                onClick={() => setDemoMode(true)}
+                variant="outline"
+                className="border-2 border-voltage-blue text-voltage-blue hover:bg-voltage-blue hover:text-white font-hero px-6 py-3 rounded-2xl"
+                data-testid="button-try-demo"
+              >
+                <i className="fas fa-flask mr-2"></i>
+                TRY DEMO
+              </Button>
+              <Dialog open={manualEntryOpen} onOpenChange={setManualEntryOpen}>
+                <DialogTrigger asChild>
+                  <Button 
+                    variant="outline"
+                    className="border-2 border-juicy-orange text-juicy-orange hover:bg-juicy-orange hover:text-white font-hero px-6 py-3 rounded-2xl"
+                    data-testid="button-manual-entry"
+                  >
+                    <i className="fas fa-keyboard mr-2"></i>
+                    ENTER MANUALLY
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[600px]">
+                  <DialogHeader>
+                    <DialogTitle className="font-hero text-xl">Enter Instagram Metrics</DialogTitle>
+                    <DialogDescription>
+                      Manually input your Instagram analytics data to start tracking your performance.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <Form {...manualEntryForm}>
+                    <form onSubmit={manualEntryForm.handleSubmit((data) => manualEntryMutation.mutate(data))} className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={manualEntryForm.control}
+                          name="followers"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Followers</FormLabel>
+                              <FormControl>
+                                <Input placeholder="12,500" {...field} data-testid="input-followers" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={manualEntryForm.control}
+                          name="following"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Following</FormLabel>
+                              <FormControl>
+                                <Input placeholder="850" {...field} data-testid="input-following" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={manualEntryForm.control}
+                          name="posts"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Total Posts</FormLabel>
+                              <FormControl>
+                                <Input placeholder="156" {...field} data-testid="input-posts" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={manualEntryForm.control}
+                          name="impressions"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Impressions</FormLabel>
+                              <FormControl>
+                                <Input placeholder="45,320" {...field} data-testid="input-impressions" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={manualEntryForm.control}
+                          name="reach"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Reach</FormLabel>
+                              <FormControl>
+                                <Input placeholder="32,150" {...field} data-testid="input-reach" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={manualEntryForm.control}
+                          name="engagement"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Engagement</FormLabel>
+                              <FormControl>
+                                <Input placeholder="2,450" {...field} data-testid="input-engagement" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      <FormField
+                        control={manualEntryForm.control}
+                        name="engagementRate"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Engagement Rate (%)</FormLabel>
+                            <FormControl>
+                              <Input placeholder="4.75" {...field} data-testid="input-engagement-rate" />
+                            </FormControl>
+                            <FormDescription>
+                              Enter as a percentage (e.g., 4.75 for 4.75%)
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <DialogFooter>
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          onClick={() => setManualEntryOpen(false)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button 
+                          type="submit" 
+                          disabled={manualEntryMutation.isPending}
+                          className="bg-juicy-orange hover:bg-electric-violet"
+                          data-testid="button-save-metrics"
+                        >
+                          {manualEntryMutation.isPending ? "Saving..." : "Save Metrics"}
+                        </Button>
+                      </DialogFooter>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
         </Alert>
       ) : activeAccounts.length === 0 ? (
