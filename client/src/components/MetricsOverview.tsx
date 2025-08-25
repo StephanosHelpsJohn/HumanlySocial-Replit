@@ -1,7 +1,10 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 import { AnalyticsMetric } from '@/types';
 import { useState } from 'react';
+import { format } from 'date-fns';
 
 interface MetricsOverviewProps {
   metrics?: AnalyticsMetric;
@@ -132,6 +135,9 @@ function RobustLineChart({
 export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('1w');
   const [selectedMetric, setSelectedMetric] = useState<number | null>(null);
+  const [customStartDate, setCustomStartDate] = useState<Date>();
+  const [customEndDate, setCustomEndDate] = useState<Date>();
+  const [showCustomCalendar, setShowCustomCalendar] = useState(false);
 
   // Helper function to format large numbers
   const formatNumber = (num: number) => {
@@ -161,10 +167,27 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
         labels.push(date.getDate().toString());
       }
     } else if (period === '3m') {
-      for (let i = 11; i >= 0; i--) {
+      // Show the previous 3 months
+      for (let i = 2; i >= 0; i--) {
         const date = new Date(now);
         date.setMonth(date.getMonth() - i);
         labels.push(date.toLocaleDateString('en-US', { month: 'short' }));
+      }
+    } else if (period === 'custom' && customStartDate && customEndDate) {
+      // Generate labels based on custom date range
+      const daysDiff = Math.ceil((customEndDate.getTime() - customStartDate.getTime()) / (1000 * 60 * 60 * 24));
+      const numLabels = Math.min(daysDiff + 1, 12); // Cap at 12 data points
+      
+      for (let i = 0; i < numLabels; i++) {
+        const date = new Date(customStartDate);
+        date.setDate(date.getDate() + Math.floor(i * daysDiff / (numLabels - 1)));
+        if (daysDiff <= 7) {
+          labels.push(date.toLocaleDateString('en-US', { weekday: 'short' }));
+        } else if (daysDiff <= 31) {
+          labels.push(date.getDate().toString());
+        } else {
+          labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+        }
       }
     }
     
@@ -173,7 +196,19 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
 
   // Generate sample trend data based on period
   const generateTrendData = (baseValue: number, trend: 'up' | 'down' | 'stable', period: TimePeriod) => {
-    const dataPoints = period === '1w' ? 7 : period === '1m' ? 8 : 12;
+    let dataPoints = 7;
+    
+    if (period === '1w') {
+      dataPoints = 7;
+    } else if (period === '1m') {
+      dataPoints = 8;
+    } else if (period === '3m') {
+      dataPoints = 3; // 3 months
+    } else if (period === 'custom' && customStartDate && customEndDate) {
+      const daysDiff = Math.ceil((customEndDate.getTime() - customStartDate.getTime()) / (1000 * 60 * 60 * 24));
+      dataPoints = Math.min(daysDiff + 1, 12); // Cap at 12 data points
+    }
+    
     const data = [];
     let current = baseValue * 0.85; // Start 15% lower
     
@@ -312,14 +347,57 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
           >
             3 Months
           </Button>
-          <Button
-            size="sm"
-            variant={selectedPeriod === 'custom' ? 'default' : 'outline'}
-            onClick={() => setSelectedPeriod('custom')}
-            className="px-3 py-1 text-sm"
-          >
-            Custom
-          </Button>
+          <Popover open={showCustomCalendar} onOpenChange={setShowCustomCalendar}>
+            <PopoverTrigger asChild>
+              <Button
+                size="sm"
+                variant={selectedPeriod === 'custom' ? 'default' : 'outline'}
+                onClick={() => {
+                  setSelectedPeriod('custom');
+                  setShowCustomCalendar(true);
+                }}
+                className="px-3 py-1 text-sm"
+              >
+                Custom {customStartDate && customEndDate && 
+                  `(${format(customStartDate, 'MMM dd')} - ${format(customEndDate, 'MMM dd')})`
+                }
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="end">
+              <div className="p-4 space-y-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Start Date</label>
+                  <Calendar
+                    mode="single"
+                    selected={customStartDate}
+                    onSelect={setCustomStartDate}
+                    className="rounded-md border"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">End Date</label>
+                  <Calendar
+                    mode="single"
+                    selected={customEndDate}
+                    onSelect={setCustomEndDate}
+                    disabled={(date) => customStartDate ? date < customStartDate : false}
+                    className="rounded-md border"
+                  />
+                </div>
+                <Button
+                  onClick={() => {
+                    if (customStartDate && customEndDate) {
+                      setShowCustomCalendar(false);
+                    }
+                  }}
+                  disabled={!customStartDate || !customEndDate}
+                  className="w-full"
+                >
+                  Apply Date Range
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
       </div>
 
