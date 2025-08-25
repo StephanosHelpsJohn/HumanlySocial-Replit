@@ -374,7 +374,7 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
                     mode="single"
                     selected={customStartDate}
                     onSelect={setCustomStartDate}
-                    className="rounded-md border"
+                    className="rounded-md border bg-white"
                   />
                 </div>
                 <div className="space-y-2">
@@ -384,7 +384,7 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
                     selected={customEndDate}
                     onSelect={setCustomEndDate}
                     disabled={(date) => customStartDate ? date < customStartDate : false}
-                    className="rounded-md border"
+                    className="rounded-md border bg-white"
                   />
                 </div>
                 <Button
