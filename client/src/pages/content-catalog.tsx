@@ -17,6 +17,47 @@ import { format } from "date-fns";
 import { apiRequest } from "@/lib/queryClient";
 import { useStore } from "@/store/useStore";
 
+// Media Preview Component
+function MediaPreview({ mediaAssetIds }: { mediaAssetIds: string[] }) {
+  const { data: mediaAssets } = useQuery({
+    queryKey: ['/api/media', mediaAssetIds],
+    queryFn: async () => {
+      if (!mediaAssetIds.length) return [];
+      const promises = mediaAssetIds.map(id => 
+        apiRequest(`/api/media/${id}`, 'GET', {}).then(res => res.json())
+      );
+      return Promise.all(promises);
+    },
+    enabled: mediaAssetIds.length > 0,
+  });
+
+  if (!mediaAssets || !mediaAssets.length) {
+    return null;
+  }
+
+  const firstAsset = mediaAssets[0];
+  
+  return (
+    <div className="w-full h-24 rounded-md mb-2 overflow-hidden">
+      {firstAsset.mimeType.startsWith('image/') ? (
+        <img 
+          src={firstAsset.thumbnailUrl || firstAsset.url} 
+          alt={firstAsset.originalName}
+          className="w-full h-full object-cover"
+        />
+      ) : firstAsset.mimeType.startsWith('video/') ? (
+        <div className="w-full h-full bg-black rounded-md flex items-center justify-center">
+          <span className="text-white text-xs">🎥 Video</span>
+        </div>
+      ) : (
+        <div className="w-full h-full bg-gray-100 rounded-md flex items-center justify-center">
+          <span className="text-xs text-gray-500">📎 File</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface ContentPiece {
   id: string;
   title?: string | null;
@@ -405,9 +446,7 @@ export default function ContentCatalogPage() {
 
                       {/* Show media asset if available */}
                       {content.mediaAssets && content.mediaAssets.length > 0 && (
-                        <div className="w-full h-24 bg-gray-100 rounded-md mb-2 flex items-center justify-center">
-                          <span className="text-xs text-gray-500">📷 Media Asset</span>
-                        </div>
+                        <MediaPreview mediaAssetIds={content.mediaAssets} />
                       )}
                       <h4 className="font-semibold text-sm mb-1 line-clamp-2">{content.title || 'Untitled'}</h4>
                       <p className="text-xs text-gray-600 line-clamp-3 mb-2">{content.caption || 'No caption'}</p>
