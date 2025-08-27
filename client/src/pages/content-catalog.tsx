@@ -150,8 +150,8 @@ export default function ContentCatalogPage() {
     platforms: [] as string[],
     scheduledFor: "",
   });
-  const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [selectedMedia, setSelectedMedia] = useState<File | null>(null);
+  const [mediaPreview, setMediaPreview] = useState<string | null>(null);
 
   // Fetch content pieces from database
   const { data: contentPieces = [], isLoading } = useQuery<ContentPiece[]>({
@@ -166,7 +166,7 @@ export default function ContentCatalogPage() {
       // First, upload the image if there is one
       let mediaAssets: string[] = [];
       
-      if (selectedImage) {
+      if (selectedMedia) {
         // Get upload URL
         const uploadResponse = await apiRequest('/api/objects/upload', 'POST', {});
         const uploadData = await uploadResponse.json();
@@ -174,9 +174,9 @@ export default function ContentCatalogPage() {
         // Upload the image
         await fetch(uploadData.uploadURL, {
           method: 'PUT',
-          body: selectedImage,
+          body: selectedMedia,
           headers: {
-            'Content-Type': selectedImage.type
+            'Content-Type': selectedMedia.type
           }
         });
         
@@ -184,10 +184,10 @@ export default function ContentCatalogPage() {
         const mediaResponse = await apiRequest('/api/media', 'PUT', {
           mediaURL: uploadData.uploadURL,
           organizationId: currentOrganization?.id,
-          filename: selectedImage.name,
-          originalName: selectedImage.name,
-          mimeType: selectedImage.type,
-          size: selectedImage.size,
+          filename: selectedMedia.name,
+          originalName: selectedMedia.name,
+          mimeType: selectedMedia.type,
+          size: selectedMedia.size,
           tags: [],
           metadata: {}
         });
@@ -234,8 +234,8 @@ export default function ContentCatalogPage() {
       scheduledFor: "",
     });
     setSelectedDate(null);
-    setSelectedImage(null);
-    setImagePreview(null);
+    setSelectedMedia(null);
+    setMediaPreview(null);
   };
 
   const getWeekDays = (startDate: Date) => {
@@ -277,13 +277,23 @@ export default function ContentCatalogPage() {
     }));
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMediaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setSelectedImage(file);
+      // Check file size (50MB = 50 * 1024 * 1024 bytes)
+      if (file.size > 50 * 1024 * 1024) {
+        toast({ 
+          title: "Error", 
+          description: "File size must be less than 50MB", 
+          variant: "destructive" 
+        });
+        return;
+      }
+      
+      setSelectedMedia(file);
       const reader = new FileReader();
       reader.onload = (e) => {
-        setImagePreview(e.target?.result as string);
+        setMediaPreview(e.target?.result as string);
       };
       reader.readAsDataURL(file);
     }
@@ -297,8 +307,8 @@ export default function ContentCatalogPage() {
       scheduledFor: selectedDate.toISOString(),
       status: 'scheduled' as const,
       organizationId: currentOrganization?.id,
-      image: selectedImage,
-      imagePreview: imagePreview,
+      media: selectedMedia,
+      mediaPreview: mediaPreview,
     };
     
     createContentMutation.mutate(contentData);
@@ -326,7 +336,7 @@ export default function ContentCatalogPage() {
       scheduledFor: content.scheduledFor ? new Date(content.scheduledFor).toISOString().split('T')[0] : ""
     });
     if (content.imageUrl) {
-      setImagePreview(content.imageUrl);
+      setMediaPreview(content.imageUrl);
     }
     setDialogOpen(true);
   };
@@ -695,45 +705,55 @@ export default function ContentCatalogPage() {
             </div>
             
             <div>
-              <Label htmlFor="image">Image/Photo</Label>
+              <Label htmlFor="media">Image/Photo/Video</Label>
               <div className="mt-2">
                 <input
                   type="file"
-                  id="image"
-                  accept="image/*"
-                  onChange={handleImageChange}
+                  id="media"
+                  accept="image/*,video/*"
+                  onChange={handleMediaChange}
                   className="hidden"
-                  data-testid="input-content-image"
+                  data-testid="input-content-media"
                 />
                 <label
-                  htmlFor="image"
+                  htmlFor="media"
                   className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
                 >
-                  {imagePreview ? (
-                    <img
-                      src={imagePreview}
-                      alt="Preview"
-                      className="w-full h-full object-cover rounded-lg"
-                    />
+                  {mediaPreview ? (
+                    selectedMedia?.type.startsWith('video/') ? (
+                      <video
+                        src={mediaPreview}
+                        className="w-full h-full object-cover rounded-lg"
+                        controls
+                        data-testid="video-content-preview"
+                      />
+                    ) : (
+                      <img
+                        src={mediaPreview}
+                        alt="Preview"
+                        className="w-full h-full object-cover rounded-lg"
+                        data-testid="img-content-preview"
+                      />
+                    )
                   ) : (
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                       <Plus className="w-8 h-8 mb-2 text-gray-500" />
                       <p className="mb-2 text-sm text-gray-500">
-                        <span className="font-semibold">Click to upload</span> an image
+                        <span className="font-semibold">Click to upload</span> an image or video
                       </p>
-                      <p className="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+                      <p className="text-xs text-gray-500">PNG, JPG, GIF, MP4, MOV up to 50MB</p>
                     </div>
                   )}
                 </label>
-                {selectedImage && (
+                {selectedMedia && (
                   <div className="mt-2 flex items-center justify-between text-sm text-gray-600">
-                    <span>{selectedImage.name}</span>
+                    <span>{selectedMedia.name}</span>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => {
-                        setSelectedImage(null);
-                        setImagePreview(null);
+                        setSelectedMedia(null);
+                        setMediaPreview(null);
                       }}
                     >
                       Remove
