@@ -226,24 +226,8 @@ export default function ContentCatalogPage() {
   };
 
   const handleUpdateContent = () => {
-    if (!selectedDate || !editingContent) return;
-    
-    const updatedContent: ContentPiece = {
-      ...editingContent,
-      title: formData.title,
-      caption: formData.caption,
-      platforms: formData.platforms,
-      scheduledFor: selectedDate.toISOString(),
-      imageUrl: imagePreview || undefined
-    };
-    
-    setContentPieces(prev => 
-      prev.map(content => 
-        content.id === editingContent.id ? updatedContent : content
-      )
-    );
-    
-    toast({ title: "Success", description: "Content updated successfully" });
+    // TODO: Implement update via API
+    toast({ title: "Info", description: "Update functionality will be implemented soon" });
     setDialogOpen(false);
     resetForm();
   };
@@ -260,14 +244,8 @@ export default function ContentCatalogPage() {
   };
 
   const handleDateChange = (contentId: string, newDate: Date) => {
-    setContentPieces(prev => 
-      prev.map(content => 
-        content.id === contentId 
-          ? { ...content, scheduledFor: newDate.toISOString() }
-          : content
-      )
-    );
-    toast({ title: "Success", description: "Content date updated successfully" });
+    // TODO: Implement date update via API
+    toast({ title: "Info", description: "Date update functionality will be implemented soon" });
   };
 
   if (!currentOrganization) {
@@ -613,10 +591,10 @@ export default function ContentCatalogPage() {
             </Button>
             <Button 
               onClick={editingContent ? handleUpdateContent : handleCreateContent} 
-              disabled={!formData.title || formData.platforms.length === 0}
+              disabled={!formData.title || !formData.caption || createContentMutation.isPending}
               data-testid={editingContent ? "button-update-content" : "button-create-content"}
             >
-              {editingContent ? 'Update Content' : 'Create Content'}
+              {createContentMutation.isPending ? 'Creating...' : (editingContent ? 'Update Content' : 'Create Content')}
             </Button>
           </DialogFooter>
         </DialogContent>
