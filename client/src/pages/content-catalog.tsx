@@ -279,24 +279,31 @@ export default function ContentCatalogPage() {
 
   const handleDeleteContent = async (contentId: string) => {
     try {
-      await apiRequest(`/api/posts/${contentId}`, 'DELETE', {});
-      
-      // Immediately remove from local cache to update UI instantly
+      // Optimistically remove from UI first
       queryClient.setQueryData(['/api/posts', currentOrganization?.id], (oldData: ContentPiece[] | undefined) => {
         return oldData ? oldData.filter(item => item.id !== contentId) : [];
       });
       
-      // Also invalidate to ensure fresh data on next fetch
-      queryClient.invalidateQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
+      // Delete from server
+      await apiRequest(`/api/posts/${contentId}`, 'DELETE', {});
+      
+      // Remove all related queries from cache to prevent any refetch issues
+      queryClient.removeQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
+      
+      // Force a fresh fetch after a brief delay to get updated data
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
+      }, 100);
       
       toast({ 
         title: "Success", 
-        description: "Content deleted successfully",
+        description: "Content deleted permanently",
         className: "bg-white border-gray-200 text-black"
       });
     } catch (error) {
       console.error('Error deleting content:', error);
-      // If delete failed, refetch to restore the UI state
+      // If delete failed, force a fresh fetch to restore correct state
+      queryClient.removeQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
       queryClient.invalidateQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
       toast({ title: "Error", description: "Failed to delete content", variant: "destructive" });
     }
