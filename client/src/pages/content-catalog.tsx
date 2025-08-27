@@ -109,7 +109,7 @@ export default function ContentCatalogPage() {
       // First, upload the image if there is one
       let mediaAssets: string[] = [];
       
-      if (data.image) {
+      if (selectedImage) {
         // Get upload URL
         const uploadResponse = await apiRequest('/api/objects/upload', 'POST', {});
         const uploadData = await uploadResponse.json();
@@ -117,9 +117,9 @@ export default function ContentCatalogPage() {
         // Upload the image
         await fetch(uploadData.uploadURL, {
           method: 'PUT',
-          body: data.image,
+          body: selectedImage,
           headers: {
-            'Content-Type': data.image.type
+            'Content-Type': selectedImage.type
           }
         });
         
@@ -127,10 +127,10 @@ export default function ContentCatalogPage() {
         const mediaResponse = await apiRequest('/api/media', 'PUT', {
           mediaURL: uploadData.uploadURL,
           organizationId: currentOrganization?.id,
-          filename: data.image.name,
-          originalName: data.image.name,
-          mimeType: data.image.type,
-          size: data.image.size,
+          filename: selectedImage.name,
+          originalName: selectedImage.name,
+          mimeType: selectedImage.type,
+          size: selectedImage.size,
           tags: [],
           metadata: {}
         });
@@ -456,7 +456,7 @@ export default function ContentCatalogPage() {
                       </div>
 
                       {/* Show media asset if available */}
-                      {content.mediaAssets && content.mediaAssets.length > 0 && (
+                      {content.mediaAssets && Array.isArray(content.mediaAssets) && content.mediaAssets.length > 0 && content.mediaAssets.some(id => id !== null) && (
                         <MediaPreview mediaAssetIds={content.mediaAssets} />
                       )}
                       <h4 className="font-semibold text-sm mb-1 line-clamp-2">{content.title || 'Untitled'}</h4>
