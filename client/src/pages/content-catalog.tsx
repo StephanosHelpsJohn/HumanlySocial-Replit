@@ -27,7 +27,7 @@ function MediaPreview({ mediaAssetIds }: { mediaAssetIds: (string | null)[] }) {
     queryFn: async () => {
       if (!validIds.length) return [];
       const promises = validIds.map(id => 
-        apiRequest(`/api/media/${id}`, 'GET', {}).then(res => res.json())
+        apiRequest(`/api/media/asset/${id}`, 'GET', {})
       );
       return Promise.all(promises);
     },

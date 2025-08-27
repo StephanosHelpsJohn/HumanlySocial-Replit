@@ -392,6 +392,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get individual media asset by ID
+  app.get('/api/media/asset/:mediaId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { mediaId } = req.params;
+
+      // Get the media asset first
+      const mediaAsset = await storage.getMediaAsset(mediaId);
+      if (!mediaAsset) {
+        return res.status(404).json({ message: "Media asset not found" });
+      }
+
+      // Check if user has access to the organization
+      const userOrg = await storage.getUserOrganization(userId, mediaAsset.organizationId);
+      if (!userOrg) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      res.json(mediaAsset);
+    } catch (error) {
+      console.error("Error fetching media asset:", error);
+      res.status(500).json({ message: "Failed to fetch media asset" });
+    }
+  });
+
   // Object storage routes for protected files
   app.get("/objects/:objectPath(*)", isAuthenticated, async (req: any, res) => {
     const userId = req.user?.claims?.sub;
