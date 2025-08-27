@@ -280,6 +280,7 @@ export default function ContentCatalogPage() {
   const handleDeleteContent = async (contentId: string) => {
     try {
       await apiRequest(`/api/posts/${contentId}`, 'DELETE', {});
+      // Force refetch using the same query key format as useQuery
       queryClient.invalidateQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
       toast({ title: "Success", description: "Content deleted successfully" });
     } catch (error) {
