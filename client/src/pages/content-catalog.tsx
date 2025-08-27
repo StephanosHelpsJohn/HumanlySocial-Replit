@@ -193,7 +193,7 @@ export default function ContentCatalogPage() {
         });
         
         const mediaAsset = await mediaResponse.json();
-        mediaAssets = [mediaAsset.id];
+        mediaAssets = [mediaAsset.media.id];
       }
       
       // Create the post in database
@@ -521,9 +521,9 @@ export default function ContentCatalogPage() {
                       {content.mediaAssets && Array.isArray(content.mediaAssets) && content.mediaAssets.length > 0 && content.mediaAssets.some(id => id !== null) ? (
                         <MediaPreview mediaAssetIds={content.mediaAssets} />
                       ) : (
-                        <div className="w-full h-40 rounded-md mb-3 overflow-hidden bg-orange-50 flex items-center justify-center">
-                          <span className="text-orange-600 text-sm">
-                            No media - Debug: {JSON.stringify(content.mediaAssets)}
+                        <div className="w-full h-40 rounded-md mb-3 overflow-hidden bg-gray-100 flex items-center justify-center">
+                          <span className="text-gray-400 text-xs">
+                            No image
                           </span>
                         </div>
                       )}

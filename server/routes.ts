@@ -553,18 +553,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Access denied" });
       }
 
-      console.log('POST request body mediaAssets:', req.body.mediaAssets);
-      
       const postData = insertPostSchema.parse({
         ...req.body,
         organizationId: orgId,
         createdBy: userId,
-        scheduledFor: req.body.scheduledFor ? new Date(req.body.scheduledFor) : null,
-        // Ensure mediaAssets is properly handled
-        mediaAssets: req.body.mediaAssets || null
+        scheduledFor: req.body.scheduledFor ? new Date(req.body.scheduledFor) : null
       });
-      
-      console.log('Parsed postData mediaAssets:', postData.mediaAssets);
 
       const post = await storage.createPost(postData);
 
