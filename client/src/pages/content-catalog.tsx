@@ -41,7 +41,7 @@ function MediaPreview({ mediaAssetIds }: { mediaAssetIds: (string | null)[] }) {
   const firstAsset = mediaAssets[0];
   
   return (
-    <div className="w-full h-24 rounded-md mb-2 overflow-hidden">
+    <div className="w-full h-40 rounded-md mb-3 overflow-hidden bg-gray-100">
       {firstAsset.mimeType.startsWith('image/') ? (
         <img 
           src={firstAsset.thumbnailUrl || firstAsset.url} 
@@ -49,12 +49,35 @@ function MediaPreview({ mediaAssetIds }: { mediaAssetIds: (string | null)[] }) {
           className="w-full h-full object-cover"
         />
       ) : firstAsset.mimeType.startsWith('video/') ? (
-        <div className="w-full h-full bg-black rounded-md flex items-center justify-center">
-          <span className="text-white text-xs">🎥 Video</span>
+        <div className="w-full h-full bg-black rounded-md flex items-center justify-center relative">
+          {firstAsset.thumbnailUrl ? (
+            <>
+              <img 
+                src={firstAsset.thumbnailUrl} 
+                alt={firstAsset.originalName}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-full bg-white bg-opacity-90 flex items-center justify-center">
+                  <span className="text-xl">▶️</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="text-center text-white">
+              <div className="w-12 h-12 rounded-full bg-white bg-opacity-20 flex items-center justify-center mx-auto mb-2">
+                <span className="text-xl">🎥</span>
+              </div>
+              <span className="text-sm">Video</span>
+            </div>
+          )}
         </div>
       ) : (
         <div className="w-full h-full bg-gray-100 rounded-md flex items-center justify-center">
-          <span className="text-xs text-gray-500">📎 File</span>
+          <div className="text-center text-gray-500">
+            <span className="text-2xl">📎</span>
+            <div className="text-xs mt-1">File</div>
+          </div>
         </div>
       )}
     </div>
