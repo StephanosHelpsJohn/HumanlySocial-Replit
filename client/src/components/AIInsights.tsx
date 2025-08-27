@@ -15,7 +15,7 @@ export default function AIInsights({ reports }: AIInsightsProps) {
 
   const generateReportMutation = useMutation({
     mutationFn: async (type: string) => {
-      return await apiRequest('POST', `/api/ai-reports/${currentOrganization?.id}/generate`, { type });
+      return await apiRequest(`/api/ai-reports/${currentOrganization?.id}/generate`, 'POST', { type });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/ai-reports', currentOrganization?.id] });

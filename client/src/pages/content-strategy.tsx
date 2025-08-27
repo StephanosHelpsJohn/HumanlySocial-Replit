@@ -89,7 +89,7 @@ export default function ContentStrategyPage() {
   const loadSavedStrategies = async () => {
     if (!currentOrganization?.id) return;
     try {
-      const response = await apiRequest('GET', `/api/content-strategies/${currentOrganization.id}`, {});
+      const response = await apiRequest(`/api/content-strategies/${currentOrganization.id}`, 'GET');
       const strategies = await response.json();
       setSavedStrategies(strategies);
     } catch (error) {
@@ -184,7 +184,7 @@ export default function ContentStrategyPage() {
     }
 
     try {
-      const response = await apiRequest('PUT', `/api/content-strategies/${currentStrategyId}`, {
+      const response = await apiRequest(`/api/content-strategies/${currentStrategyId}`, 'PUT', {
         content: editedStrategy,
         title: `Content Strategy - ${new Date().toLocaleDateString()}`
       });

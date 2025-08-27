@@ -35,7 +35,7 @@ export default function Admin() {
 
   const generateMetricsMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('POST', `/api/analytics/${currentOrganization?.id}/metrics`, {});
+      return await apiRequest(`/api/analytics/${currentOrganization?.id}/metrics`, 'POST', {});
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/analytics'] });
@@ -44,7 +44,7 @@ export default function Admin() {
 
   const seedDataMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('POST', '/api/admin/seed-data', {});
+      return await apiRequest('/api/admin/seed-data', 'POST', {});
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries();

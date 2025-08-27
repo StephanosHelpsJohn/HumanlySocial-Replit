@@ -50,7 +50,7 @@ export default function Media() {
 
   const uploadMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest('PUT', '/api/media', data);
+      return await apiRequest('/api/media', 'PUT', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/media', currentOrganization?.id] });
@@ -59,7 +59,7 @@ export default function Media() {
 
   const deleteMutation = useMutation({
     mutationFn: async (mediaId: string) => {
-      return await apiRequest('DELETE', `/api/media/${mediaId}`, {});
+      return await apiRequest(`/api/media/${mediaId}`, 'DELETE');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/media', currentOrganization?.id] });
@@ -78,7 +78,7 @@ export default function Media() {
   });
 
   const handleGetUploadParameters = async () => {
-    const response = await apiRequest('POST', '/api/objects/upload', {});
+    const response = await apiRequest('/api/objects/upload', 'POST', {});
     const data = await response.json();
     return {
       method: 'PUT' as const,
