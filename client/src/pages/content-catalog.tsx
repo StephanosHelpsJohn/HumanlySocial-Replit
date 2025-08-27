@@ -518,8 +518,14 @@ export default function ContentCatalogPage() {
                       </div>
 
                       {/* Show media asset if available */}
-                      {content.mediaAssets && Array.isArray(content.mediaAssets) && content.mediaAssets.length > 0 && content.mediaAssets.some(id => id !== null) && (
+                      {content.mediaAssets && Array.isArray(content.mediaAssets) && content.mediaAssets.length > 0 && content.mediaAssets.some(id => id !== null) ? (
                         <MediaPreview mediaAssetIds={content.mediaAssets} />
+                      ) : (
+                        <div className="w-full h-40 rounded-md mb-3 overflow-hidden bg-orange-50 flex items-center justify-center">
+                          <span className="text-orange-600 text-sm">
+                            No media - Debug: {JSON.stringify(content.mediaAssets)}
+                          </span>
+                        </div>
                       )}
                       <h4 className="font-semibold text-sm mb-1 line-clamp-2">{content.title || 'Untitled'}</h4>
                       <p className="text-xs text-gray-600 line-clamp-3 mb-2">{content.caption || 'No caption'}</p>
