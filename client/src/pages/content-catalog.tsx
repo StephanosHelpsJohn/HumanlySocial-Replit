@@ -280,9 +280,15 @@ export default function ContentCatalogPage() {
   const handleDeleteContent = async (contentId: string) => {
     try {
       await apiRequest(`/api/posts/${contentId}`, 'DELETE', {});
-      // Force refetch using the same query key format as useQuery
-      queryClient.invalidateQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
-      toast({ title: "Success", description: "Content deleted successfully" });
+      // Force immediate cache invalidation and refetch
+      await queryClient.invalidateQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
+      // Force a manual refetch to ensure UI updates
+      await queryClient.refetchQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
+      toast({ 
+        title: "Success", 
+        description: "Content deleted successfully",
+        className: "bg-white border-gray-200 text-black"
+      });
     } catch (error) {
       console.error('Error deleting content:', error);
       toast({ title: "Error", description: "Failed to delete content", variant: "destructive" });
