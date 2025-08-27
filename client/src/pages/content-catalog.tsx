@@ -19,13 +19,14 @@ import { useStore } from "@/store/useStore";
 
 interface ContentPiece {
   id: string;
-  title: string;
-  caption: string;
+  title?: string | null;
+  caption?: string | null;
   imageUrl?: string;
   platforms: string[];
-  scheduledFor: string;
-  status: 'draft' | 'scheduled' | 'published';
+  scheduledFor: string | null;
+  status: string;
   createdAt: string;
+  mediaAssets?: string[];
 }
 
 const platformIcons: Record<string, { icon: any; color: string; name: string }> = {
@@ -51,54 +52,70 @@ export default function ContentCatalogPage() {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
-  // State for created content pieces
-  const [contentPieces, setContentPieces] = useState<ContentPiece[]>([
-    {
-      id: '1',
-      title: 'The Art of the Pivot',
-      caption: 'General and more robust UI components attract. From mood boards to final install, we are here to help you with...',
-      imageUrl: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=300&h=200&fit=crop',
-      platforms: ['linkedin'],
-      scheduledFor: new Date(Date.now() + 86400000).toISOString(),
-      status: 'scheduled',
-      createdAt: new Date().toISOString()
-    },
-    {
-      id: '2',
-      title: 'Get the smile of your dreams',
-      caption: 'Discover our available locations and treatment options - including finance options and reviews from previous customers.',
-      imageUrl: 'https://images.unsplash.com/photo-1559599101-f09722fb4948?w=300&h=200&fit=crop',
-      platforms: ['instagram'],
-      scheduledFor: new Date(Date.now() + 2 * 86400000).toISOString(),
-      status: 'scheduled',
-      createdAt: new Date().toISOString()
-    }
-  ]);
+  // Fetch content pieces from database
+  const { data: contentPieces = [], isLoading } = useQuery<ContentPiece[]>({
+    queryKey: ['/api/posts', currentOrganization?.id],
+    enabled: !!currentOrganization?.id,
+  });
 
   const [editingContent, setEditingContent] = useState<ContentPiece | null>(null);
 
   const createContentMutation = useMutation({
     mutationFn: async (data: any) => {
-      // Create new content piece
-      const newContent: ContentPiece = {
-        id: Math.random().toString(),
+      // First, upload the image if there is one
+      let mediaAssets: string[] = [];
+      
+      if (data.image) {
+        // Get upload URL
+        const uploadResponse = await apiRequest('/api/objects/upload', 'POST', {});
+        const uploadData = await uploadResponse.json();
+        
+        // Upload the image
+        await fetch(uploadData.uploadURL, {
+          method: 'PUT',
+          body: data.image,
+          headers: {
+            'Content-Type': data.image.type
+          }
+        });
+        
+        // Save media asset to database
+        const mediaResponse = await apiRequest('/api/media', 'PUT', {
+          mediaURL: uploadData.uploadURL,
+          organizationId: currentOrganization?.id,
+          filename: data.image.name,
+          originalName: data.image.name,
+          mimeType: data.image.type,
+          size: data.image.size,
+          tags: [],
+          metadata: {}
+        });
+        
+        const mediaAsset = await mediaResponse.json();
+        mediaAssets = [mediaAsset.id];
+      }
+      
+      // Create the post in database
+      const postData = {
         title: data.title,
         caption: data.caption,
-        platforms: data.platforms,
-        scheduledFor: data.scheduledFor,
+        mediaAssets: mediaAssets,
+        hashtags: [],
+        scheduledFor: data.scheduledFor ? new Date(data.scheduledFor).toISOString() : null,
         status: 'scheduled',
-        createdAt: new Date().toISOString(),
-        imageUrl: data.imagePreview || undefined
       };
-      return newContent;
+      
+      const response = await apiRequest(`/api/posts/${currentOrganization?.id}`, 'POST', postData);
+      return response.json();
     },
-    onSuccess: (newContent) => {
-      setContentPieces(prev => [...prev, newContent]);
-      toast({ title: "Success", description: "Content piece created successfully" });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
+      toast({ title: "Success", description: "Content piece created and saved to database!" });
       setDialogOpen(false);
       resetForm();
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error('Error creating content:', error);
       toast({ title: "Error", description: "Failed to create content piece", variant: "destructive" });
     }
   });
@@ -135,7 +152,7 @@ export default function ContentCatalogPage() {
   const getContentForDate = (date: Date) => {
     const dateString = date.toDateString();
     return contentPieces.filter(content => 
-      new Date(content.scheduledFor).toDateString() === dateString
+      content.scheduledFor && new Date(content.scheduledFor).toDateString() === dateString
     );
   };
 
@@ -195,12 +212,12 @@ export default function ContentCatalogPage() {
 
   const openEditDialog = (content: ContentPiece) => {
     setEditingContent(content);
-    setSelectedDate(new Date(content.scheduledFor));
+    setSelectedDate(content.scheduledFor ? new Date(content.scheduledFor) : new Date());
     setFormData({
-      title: content.title,
-      caption: content.caption,
-      platforms: content.platforms,
-      scheduledFor: new Date(content.scheduledFor).toISOString().split('T')[0]
+      title: content.title || "",
+      caption: content.caption || "",
+      platforms: content.platforms || [],
+      scheduledFor: content.scheduledFor ? new Date(content.scheduledFor).toISOString().split('T')[0] : ""
     });
     if (content.imageUrl) {
       setImagePreview(content.imageUrl);
@@ -231,9 +248,15 @@ export default function ContentCatalogPage() {
     resetForm();
   };
 
-  const handleDeleteContent = (contentId: string) => {
-    setContentPieces(prev => prev.filter(content => content.id !== contentId));
-    toast({ title: "Success", description: "Content deleted successfully" });
+  const handleDeleteContent = async (contentId: string) => {
+    try {
+      await apiRequest(`/api/posts/${contentId}`, 'DELETE', {});
+      queryClient.invalidateQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
+      toast({ title: "Success", description: "Content deleted successfully" });
+    } catch (error) {
+      console.error('Error deleting content:', error);
+      toast({ title: "Error", description: "Failed to delete content", variant: "destructive" });
+    }
   };
 
   const handleDateChange = (contentId: string, newDate: Date) => {
@@ -251,6 +274,14 @@ export default function ContentCatalogPage() {
     return (
       <div className="flex items-center justify-center h-64">
         <p className="text-neutral-600">Please select an organization to view content.</p>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <p className="text-neutral-600">Loading content...</p>
       </div>
     );
   }
@@ -394,30 +425,29 @@ export default function ContentCatalogPage() {
                         <GripVertical className="h-4 w-4 text-gray-400" />
                       </div>
 
-                      {content.imageUrl && (
-                        <img 
-                          src={content.imageUrl} 
-                          alt={content.title}
-                          className="w-full h-24 object-cover rounded-md mb-2"
-                        />
+                      {/* Show media asset if available */}
+                      {content.mediaAssets && content.mediaAssets.length > 0 && (
+                        <div className="w-full h-24 bg-gray-100 rounded-md mb-2 flex items-center justify-center">
+                          <span className="text-xs text-gray-500">📷 Media Asset</span>
+                        </div>
                       )}
-                      <h4 className="font-semibold text-sm mb-1 line-clamp-2">{content.title}</h4>
-                      <p className="text-xs text-gray-600 line-clamp-3 mb-2">{content.caption}</p>
+                      <h4 className="font-semibold text-sm mb-1 line-clamp-2">{content.title || 'Untitled'}</h4>
+                      <p className="text-xs text-gray-600 line-clamp-3 mb-2">{content.caption || 'No caption'}</p>
                       
-                      {/* Platform Icons */}
+                      {/* Status badge */}
                       <div className="flex items-center gap-2">
-                        {content.platforms.map((platform) => {
-                          const PlatformIcon = platformIcons[platform]?.icon;
-                          return PlatformIcon ? (
-                            <div 
-                              key={platform}
-                              className="w-5 h-5 rounded-full flex items-center justify-center"
-                              style={{ backgroundColor: platformIcons[platform].color }}
-                            >
-                              <PlatformIcon className="w-3 h-3 text-white" />
-                            </div>
-                          ) : null;
-                        })}
+                        <Badge variant="outline" className="text-xs">
+                          {content.status}
+                        </Badge>
+                        {/* Platform Icons - Show Instagram for now since we don't store platforms separately */}
+                        <div className="flex items-center gap-1">
+                          <div 
+                            className="w-5 h-5 rounded-full flex items-center justify-center"
+                            style={{ backgroundColor: platformIcons.instagram.color }}
+                          >
+                            <SiInstagram className="w-3 h-3 text-white" />
+                          </div>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
