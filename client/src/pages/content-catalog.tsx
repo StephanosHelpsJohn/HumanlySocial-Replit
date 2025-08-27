@@ -22,31 +22,65 @@ function MediaPreview({ mediaAssetIds }: { mediaAssetIds: (string | null)[] }) {
   // Filter out null/undefined values
   const validIds = (mediaAssetIds || []).filter((id): id is string => !!id);
   
-  const { data: mediaAssets } = useQuery({
-    queryKey: ['/api/media', validIds],
+  const { data: mediaAssets, error } = useQuery({
+    queryKey: ['/api/media/asset', validIds],
     queryFn: async () => {
       if (!validIds.length) return [];
-      const promises = validIds.map(id => 
-        apiRequest(`/api/media/asset/${id}`, 'GET', {})
-      );
-      return Promise.all(promises);
+      const promises = validIds.map(async (id) => {
+        try {
+          const response = await apiRequest(`/api/media/asset/${id}`, 'GET', {});
+          const data = await response.json();
+          return data;
+        } catch (error) {
+          console.error(`Failed to fetch media asset ${id}:`, error);
+          return null;
+        }
+      });
+      const results = await Promise.all(promises);
+      return results.filter(result => result !== null);
     },
     enabled: validIds.length > 0,
   });
 
+  if (error) {
+    console.error('MediaPreview error:', error);
+    return (
+      <div className="w-full h-40 rounded-md mb-3 overflow-hidden bg-red-50 flex items-center justify-center">
+        <span className="text-red-500 text-sm">Failed to load media</span>
+      </div>
+    );
+  }
+
   if (!mediaAssets || !mediaAssets.length) {
-    return null;
+    return (
+      <div className="w-full h-40 rounded-md mb-3 overflow-hidden bg-gray-100 flex items-center justify-center">
+        <span className="text-gray-500 text-sm">No media</span>
+      </div>
+    );
   }
 
   const firstAsset = mediaAssets[0];
+  console.log('MediaPreview firstAsset:', firstAsset);
+  
+  if (!firstAsset || !firstAsset.mimeType) {
+    return (
+      <div className="w-full h-40 rounded-md mb-3 overflow-hidden bg-yellow-50 flex items-center justify-center">
+        <span className="text-yellow-600 text-sm">Invalid media data</span>
+      </div>
+    );
+  }
   
   return (
     <div className="w-full h-40 rounded-md mb-3 overflow-hidden bg-gray-100">
       {firstAsset.mimeType.startsWith('image/') ? (
         <img 
           src={firstAsset.thumbnailUrl || firstAsset.url} 
-          alt={firstAsset.originalName}
+          alt={firstAsset.originalName || 'Media'}
           className="w-full h-full object-cover"
+          onError={(e) => {
+            console.error('Image failed to load:', firstAsset);
+            e.currentTarget.style.display = 'none';
+          }}
         />
       ) : firstAsset.mimeType.startsWith('video/') ? (
         <div className="w-full h-full bg-black rounded-md flex items-center justify-center relative">
@@ -54,7 +88,7 @@ function MediaPreview({ mediaAssetIds }: { mediaAssetIds: (string | null)[] }) {
             <>
               <img 
                 src={firstAsset.thumbnailUrl} 
-                alt={firstAsset.originalName}
+                alt={firstAsset.originalName || 'Video'}
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
