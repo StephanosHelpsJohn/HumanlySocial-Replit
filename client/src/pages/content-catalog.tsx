@@ -353,6 +353,23 @@ export default function ContentCatalogPage() {
 
   const handleUpdateContent = () => {
     if (!editingContent) return;
+    
+    // If the new date is outside the current week, navigate to that week
+    if (selectedDate) {
+      const selectedWeek = getWeekStart(selectedDate);
+      const currentWeekStart = getWeekStart(currentWeek);
+      
+      if (selectedWeek.getTime() !== currentWeekStart.getTime()) {
+        // Navigate to the week containing the new date after updating
+        updateContentMutation.mutate(formData, {
+          onSuccess: () => {
+            setCurrentWeek(selectedDate);
+          }
+        });
+        return;
+      }
+    }
+    
     updateContentMutation.mutate(formData);
   };
 
@@ -397,7 +414,20 @@ export default function ContentCatalogPage() {
   });
 
   const handleDateChange = (contentId: string, newDate: Date) => {
-    moveContentMutation.mutate({ contentId, newDate });
+    // If the new date is outside the current week, navigate to that week
+    const selectedWeek = getWeekStart(newDate);
+    const currentWeekStart = getWeekStart(currentWeek);
+    
+    if (selectedWeek.getTime() !== currentWeekStart.getTime()) {
+      // Navigate to the week containing the new date after moving
+      moveContentMutation.mutate({ contentId, newDate }, {
+        onSuccess: () => {
+          setCurrentWeek(newDate);
+        }
+      });
+    } else {
+      moveContentMutation.mutate({ contentId, newDate });
+    }
   };
 
   if (!currentOrganization) {
