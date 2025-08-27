@@ -18,17 +18,20 @@ import { apiRequest } from "@/lib/queryClient";
 import { useStore } from "@/store/useStore";
 
 // Media Preview Component
-function MediaPreview({ mediaAssetIds }: { mediaAssetIds: string[] }) {
+function MediaPreview({ mediaAssetIds }: { mediaAssetIds: (string | null)[] }) {
+  // Filter out null/undefined values
+  const validIds = (mediaAssetIds || []).filter((id): id is string => !!id);
+  
   const { data: mediaAssets } = useQuery({
-    queryKey: ['/api/media', mediaAssetIds],
+    queryKey: ['/api/media', validIds],
     queryFn: async () => {
-      if (!mediaAssetIds.length) return [];
-      const promises = mediaAssetIds.map(id => 
+      if (!validIds.length) return [];
+      const promises = validIds.map(id => 
         apiRequest(`/api/media/${id}`, 'GET', {}).then(res => res.json())
       );
       return Promise.all(promises);
     },
-    enabled: mediaAssetIds.length > 0,
+    enabled: validIds.length > 0,
   });
 
   if (!mediaAssets || !mediaAssets.length) {
@@ -63,11 +66,11 @@ interface ContentPiece {
   title?: string | null;
   caption?: string | null;
   imageUrl?: string;
-  platforms: string[];
+  platforms?: string[] | null;
   scheduledFor: string | null;
   status: string;
   createdAt: string;
-  mediaAssets?: string[];
+  mediaAssets?: string[] | null;
 }
 
 const platformIcons: Record<string, { icon: any; color: string; name: string }> = {
@@ -144,6 +147,7 @@ export default function ContentCatalogPage() {
         hashtags: [],
         scheduledFor: data.scheduledFor ? new Date(data.scheduledFor).toISOString() : null,
         status: 'scheduled',
+        platforms: formData.platforms,
       };
       
       const response = await apiRequest(`/api/posts/${currentOrganization?.id}`, 'POST', postData);
@@ -456,14 +460,22 @@ export default function ContentCatalogPage() {
                         <Badge variant="outline" className="text-xs">
                           {content.status}
                         </Badge>
-                        {/* Platform Icons - Show Instagram for now since we don't store platforms separately */}
+                        {/* Platform Icons - Show selected platforms */}
                         <div className="flex items-center gap-1">
-                          <div 
-                            className="w-5 h-5 rounded-full flex items-center justify-center"
-                            style={{ backgroundColor: platformIcons.instagram.color }}
-                          >
-                            <SiInstagram className="w-3 h-3 text-white" />
-                          </div>
+                          {(content.platforms || ['instagram']).map((platform, index) => {
+                            const iconData = platformIcons[platform as keyof typeof platformIcons];
+                            if (!iconData) return null;
+                            const IconComponent = iconData.icon;
+                            return (
+                              <div 
+                                key={index}
+                                className="w-5 h-5 rounded-full flex items-center justify-center"
+                                style={{ backgroundColor: iconData.color }}
+                              >
+                                <IconComponent className="w-3 h-3 text-white" />
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     </CardContent>

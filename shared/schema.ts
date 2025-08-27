@@ -161,6 +161,7 @@ export const posts = pgTable("posts", {
   caption: text("caption"),
   mediaAssets: jsonb("media_assets").default('[]'),
   hashtags: jsonb("hashtags").default('[]'),
+  platforms: jsonb("platforms").default('["instagram"]'),
   scheduledFor: timestamp("scheduled_for"),
   publishedAt: timestamp("published_at"),
   igPostId: varchar("ig_post_id", { length: 100 }),
