@@ -468,11 +468,11 @@ export default function ContentCatalogPage() {
                       <p className="text-xs text-gray-600 line-clamp-3 mb-2">{content.caption || 'No caption'}</p>
                       
                       {/* Status badge */}
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-xs">
+                      <div className="flex flex-col gap-2">
+                        <Badge variant="outline" className="text-xs w-fit">
                           {content.status}
                         </Badge>
-                        {/* Platform Icons - Show selected platforms */}
+                        {/* Platform Icons - Show selected platforms below the status */}
                         <div className="flex items-center gap-1">
                           {(content.platforms || ['instagram']).map((platform, index) => {
                             const iconData = platformIcons[platform as keyof typeof platformIcons];
