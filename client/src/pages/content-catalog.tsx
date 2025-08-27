@@ -341,7 +341,11 @@ export default function ContentCatalogPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
-      toast({ title: "Success", description: "Content updated successfully!" });
+      toast({ 
+        title: "Success", 
+        description: "Content updated successfully!", 
+        className: "bg-white border-gray-200 text-black"
+      });
       setDialogOpen(false);
       resetForm();
     },
@@ -356,8 +360,11 @@ export default function ContentCatalogPage() {
     
     // If the new date is outside the current week, navigate to that week
     if (selectedDate) {
-      const selectedWeek = getWeekStart(selectedDate);
-      const currentWeekStart = getWeekStart(currentWeek);
+      const selectedWeek = new Date(selectedDate);
+      selectedWeek.setDate(selectedWeek.getDate() - selectedWeek.getDay());
+      
+      const currentWeekStart = new Date(currentWeek);
+      currentWeekStart.setDate(currentWeekStart.getDate() - currentWeekStart.getDay());
       
       if (selectedWeek.getTime() !== currentWeekStart.getTime()) {
         // Navigate to the week containing the new date after updating
@@ -405,7 +412,11 @@ export default function ContentCatalogPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
-      toast({ title: "Success", description: "Content moved to new date!" });
+      toast({ 
+        title: "Success", 
+        description: "Content moved to new date!", 
+        className: "bg-white border-gray-200 text-black"
+      });
     },
     onError: (error: any) => {
       console.error('Error moving content:', error);
@@ -415,8 +426,11 @@ export default function ContentCatalogPage() {
 
   const handleDateChange = (contentId: string, newDate: Date) => {
     // If the new date is outside the current week, navigate to that week
-    const selectedWeek = getWeekStart(newDate);
-    const currentWeekStart = getWeekStart(currentWeek);
+    const selectedWeek = new Date(newDate);
+    selectedWeek.setDate(selectedWeek.getDate() - selectedWeek.getDay());
+    
+    const currentWeekStart = new Date(currentWeek);
+    currentWeekStart.setDate(currentWeekStart.getDate() - currentWeekStart.getDay());
     
     if (selectedWeek.getTime() !== currentWeekStart.getTime()) {
       // Navigate to the week containing the new date after moving
