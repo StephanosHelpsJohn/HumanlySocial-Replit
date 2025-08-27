@@ -531,7 +531,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const postData = insertPostSchema.parse({
         ...req.body,
         organizationId: orgId,
-        createdBy: userId
+        createdBy: userId,
+        scheduledFor: req.body.scheduledFor ? new Date(req.body.scheduledFor) : null
       });
 
       const post = await storage.createPost(postData);
