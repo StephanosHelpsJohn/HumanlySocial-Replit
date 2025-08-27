@@ -588,6 +588,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete post route
+  app.delete('/api/posts/:postId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { postId } = req.params;
+
+      // Get the post to check access
+      const post = await storage.getPost(postId);
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+
+      // Check if user has access to the organization
+      const userOrg = await storage.getUserOrganization(userId, post.organizationId);
+      if (!userOrg || !['org_admin', 'manager', 'contributor'].includes(userOrg.role)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      // Delete the post
+      await storage.deletePost(postId);
+      
+      res.json({ message: "Post deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting post:", error);
+      res.status(500).json({ message: "Failed to delete post" });
+    }
+  });
+
   // Instagram accounts routes
   app.get('/api/instagram-accounts/:orgId', isAuthenticated, async (req: any, res) => {
     try {

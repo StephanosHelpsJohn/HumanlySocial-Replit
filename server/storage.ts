@@ -420,6 +420,10 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
+  async deletePost(id: string): Promise<void> {
+    await db.delete(posts).where(eq(posts.id, id));
+  }
+
   // Analytics operations
   async getAnalyticsMetrics(orgId: string, startDate?: Date, endDate?: Date): Promise<AnalyticsMetric[]> {
     let conditions = [eq(analyticsMetrics.organizationId, orgId)];
