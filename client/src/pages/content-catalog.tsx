@@ -327,11 +327,33 @@ export default function ContentCatalogPage() {
     setDialogOpen(true);
   };
 
+  const updateContentMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const updateData = {
+        title: data.title,
+        caption: data.caption,
+        scheduledFor: selectedDate?.toISOString() || null,
+        platforms: data.platforms
+      };
+      
+      const response = await apiRequest(`/api/posts/${editingContent?.id}`, 'PUT', updateData);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
+      toast({ title: "Success", description: "Content updated successfully!" });
+      setDialogOpen(false);
+      resetForm();
+    },
+    onError: (error: any) => {
+      console.error('Error updating content:', error);
+      toast({ title: "Error", description: "Failed to update content", variant: "destructive" });
+    }
+  });
+
   const handleUpdateContent = () => {
-    // TODO: Implement update via API
-    toast({ title: "Info", description: "Update functionality will be implemented soon" });
-    setDialogOpen(false);
-    resetForm();
+    if (!editingContent) return;
+    updateContentMutation.mutate(formData);
   };
 
   const handleDeleteContent = async (contentId: string) => {
@@ -357,9 +379,25 @@ export default function ContentCatalogPage() {
     }
   };
 
+  const moveContentMutation = useMutation({
+    mutationFn: async ({ contentId, newDate }: { contentId: string, newDate: Date }) => {
+      const response = await apiRequest(`/api/posts/${contentId}`, 'PUT', {
+        scheduledFor: newDate.toISOString()
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
+      toast({ title: "Success", description: "Content moved to new date!" });
+    },
+    onError: (error: any) => {
+      console.error('Error moving content:', error);
+      toast({ title: "Error", description: "Failed to move content", variant: "destructive" });
+    }
+  });
+
   const handleDateChange = (contentId: string, newDate: Date) => {
-    // TODO: Implement date update via API
-    toast({ title: "Info", description: "Date update functionality will be implemented soon" });
+    moveContentMutation.mutate({ contentId, newDate });
   };
 
   if (!currentOrganization) {
@@ -717,10 +755,10 @@ export default function ContentCatalogPage() {
             </Button>
             <Button 
               onClick={editingContent ? handleUpdateContent : handleCreateContent} 
-              disabled={!formData.title || !formData.caption || createContentMutation.isPending}
+              disabled={!formData.title || !formData.caption || createContentMutation.isPending || updateContentMutation.isPending}
               data-testid={editingContent ? "button-update-content" : "button-create-content"}
             >
-              {createContentMutation.isPending ? 'Creating...' : (editingContent ? 'Update Content' : 'Create Content')}
+              {(createContentMutation.isPending || updateContentMutation.isPending) ? (editingContent ? 'Updating...' : 'Creating...') : (editingContent ? 'Update Content' : 'Create Content')}
             </Button>
           </DialogFooter>
         </DialogContent>
