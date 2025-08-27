@@ -212,7 +212,11 @@ export default function ContentCatalogPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/posts', currentOrganization?.id] });
-      toast({ title: "Success", description: "Content piece created and saved to database!" });
+      toast({ 
+        title: "Success", 
+        description: "Content piece created and saved to database!", 
+        className: "bg-white border-gray-200 text-black"
+      });
       setDialogOpen(false);
       resetForm();
     },
