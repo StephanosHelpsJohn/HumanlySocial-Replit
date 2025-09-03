@@ -1,7 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { AnalyticsMetric } from '@/types';
 import { useState } from 'react';
+import { Info } from 'lucide-react';
 
 interface EngagementChartProps {
   data?: AnalyticsMetric[];
@@ -21,9 +23,26 @@ export default function EngagementChart({ data }: EngagementChartProps) {
     <Card className="bg-white shadow-sm border border-gray-100 rounded-2xl">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-xl font-bold text-gray-900" data-testid="text-chart-title">
-            Engagement Trends
-          </CardTitle>
+          <div className="flex items-center space-x-2">
+            <CardTitle className="text-xl font-bold text-gray-900" data-testid="text-chart-title">
+              Engagement Trends
+            </CardTitle>
+            <Popover>
+              <PopoverTrigger asChild>
+                <button className="text-gray-400 hover:text-gray-600 transition-colors" data-testid="info-icon-engagement-chart">
+                  <Info className="w-4 h-4" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80 p-4 bg-white border border-gray-200 shadow-lg rounded-lg" align="start">
+                <div className="space-y-2">
+                  <h4 className="font-semibold text-gray-900">Engagement Trends</h4>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    This chart shows your daily engagement rate over time. Engagement rate is calculated as the percentage of your audience that interacts with your content through likes, comments, saves, and shares. Higher bars indicate days with better audience engagement and content performance.
+                  </p>
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
           <div className="flex items-center space-x-2">
             <Button 
               size="sm" 

@@ -5,6 +5,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { AnalyticsMetric } from '@/types';
 import { useState } from 'react';
 import { format } from 'date-fns';
+import { Info } from 'lucide-react';
 
 interface MetricsOverviewProps {
   metrics?: AnalyticsMetric;
@@ -247,6 +248,7 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       baseValue: followerCount,
       trend: 'stable' as const,
       chartColor: '#10b981',
+      tooltip: 'The total number of accounts following your Instagram profile. This shows your audience size and overall reach potential.',
     },
     {
       title: 'Engagement Rate',
@@ -257,6 +259,7 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       baseValue: engagementRate,
       trend: 'up' as const,
       chartColor: '#8b5cf6',
+      tooltip: 'The percentage of your followers who interact with your content through likes, comments, saves, and shares. Higher engagement rates indicate better content quality and audience connection.',
     },
     {
       title: 'Total Impressions',
@@ -267,6 +270,7 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       baseValue: impressions,
       trend: 'up' as const,
       chartColor: '#3b82f6',
+      tooltip: 'The total number of times your content has been displayed to users, including repeat views. This measures your content visibility across Instagram.',
     },
     {
       title: 'Reach',
@@ -277,6 +281,7 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       baseValue: reach,
       trend: 'up' as const,
       chartColor: '#f59e0b',
+      tooltip: 'The number of unique accounts that have seen your content. Unlike impressions, each account is counted only once, showing your true audience reach.',
     },
     {
       title: 'Profile Visits',
@@ -287,6 +292,7 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       baseValue: profileVisits,
       trend: 'up' as const,
       chartColor: '#14b8a6',
+      tooltip: 'The number of times users have visited your Instagram profile. This indicates interest in learning more about your brand or content beyond individual posts.',
     },
     {
       title: 'Website Clicks',
@@ -297,6 +303,7 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       baseValue: websiteClicks,
       trend: 'up' as const,
       chartColor: '#3b82f6',
+      tooltip: 'The number of taps on website links in your profile or posts. This measures how effectively Instagram drives traffic to your external website or landing pages.',
     },
     {
       title: 'Story Views',
@@ -307,6 +314,7 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       baseValue: storyViews,
       trend: 'up' as const,
       chartColor: '#a855f7',
+      tooltip: 'The total number of times your Instagram Stories have been viewed. Stories are great for engagement and keeping your audience updated with timely content.',
     },
     {
       title: 'Story Completion',
@@ -317,6 +325,7 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
       baseValue: storyCompletion,
       trend: 'up' as const,
       chartColor: '#22c55e',
+      tooltip: 'The percentage of viewers who watched your Instagram Stories from start to finish. Higher completion rates indicate your story content is engaging and keeps viewers interested.',
     },
   ];
 
@@ -420,9 +429,26 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-600 mb-1" data-testid={`metric-title-${index}`}>
-                      {metric.title}
-                    </p>
+                    <div className="flex items-center space-x-2 mb-1">
+                      <p className="text-sm font-medium text-gray-600" data-testid={`metric-title-${index}`}>
+                        {metric.title}
+                      </p>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button className="text-gray-400 hover:text-gray-600 transition-colors" data-testid={`info-icon-${index}`}>
+                            <Info className="w-4 h-4" />
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-80 p-4 bg-white border border-gray-200 shadow-lg rounded-lg" align="start">
+                          <div className="space-y-2">
+                            <h4 className="font-semibold text-gray-900">{metric.title}</h4>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                              {metric.tooltip}
+                            </p>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                    </div>
                     <p className="text-2xl font-bold text-gray-900" data-testid={`metric-value-${index}`}>
                       {metric.value}
                     </p>
