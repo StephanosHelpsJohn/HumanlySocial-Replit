@@ -760,7 +760,7 @@ export default function ContentCatalogPage() {
 
       {/* Create Content Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-[500px] bg-white border border-gray-200 shadow-lg">
+        <DialogContent className="sm:max-w-[500px] max-h-[90vh] bg-white border border-gray-200 shadow-lg overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editingContent ? 'Edit Content' : 'Create New Content'}</DialogTitle>
             <DialogDescription>
@@ -795,6 +795,15 @@ export default function ContentCatalogPage() {
             <div>
               <Label htmlFor="media">Image/Photo/Video</Label>
               <div className="mt-2">
+                {/* Show existing media when editing */}
+                {editingContent && editingContent.mediaAssets && editingContent.mediaAssets.length > 0 && !mediaPreview ? (
+                  <div className="mb-4">
+                    <div className="text-sm text-gray-600 mb-2">Current Media:</div>
+                    <MediaPreview mediaAssetIds={editingContent.mediaAssets} coverPhoto={editingContent.coverPhoto} />
+                    <div className="text-xs text-gray-500">Upload a new file to replace the current media</div>
+                  </div>
+                ) : null}
+                
                 <input
                   type="file"
                   id="media"
@@ -827,7 +836,7 @@ export default function ContentCatalogPage() {
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                       <Plus className="w-8 h-8 mb-2 text-gray-500" />
                       <p className="mb-2 text-sm text-gray-500">
-                        <span className="font-semibold">Click to upload</span> an image or video
+                        <span className="font-semibold">Click to upload</span> {editingContent ? 'a new' : 'an'} image or video
                       </p>
                       <p className="text-xs text-gray-500">PNG, JPG, GIF, MP4, MOV up to 50MB</p>
                     </div>
@@ -855,6 +864,21 @@ export default function ContentCatalogPage() {
             <div>
               <Label htmlFor="cover-photo">Cover Photo (Optional)</Label>
               <div className="mt-2">
+                {/* Show existing cover photo when editing */}
+                {editingContent && editingContent.coverPhoto && !coverPhotoPreview ? (
+                  <div className="mb-4">
+                    <div className="text-sm text-gray-600 mb-2">Current Cover Photo:</div>
+                    <div className="w-full h-32 rounded-md mb-3 overflow-hidden bg-gray-100">
+                      <img 
+                        src={editingContent.coverPhoto} 
+                        alt="Current Cover Photo"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="text-xs text-gray-500">Upload a new file to replace the current cover photo</div>
+                  </div>
+                ) : null}
+                
                 <input
                   type="file"
                   id="cover-photo"
@@ -878,7 +902,7 @@ export default function ContentCatalogPage() {
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                       <Plus className="w-8 h-8 mb-2 text-gray-500" />
                       <p className="mb-2 text-sm text-gray-500">
-                        <span className="font-semibold">Click to upload</span> a cover photo
+                        <span className="font-semibold">Click to upload</span> {editingContent && editingContent.coverPhoto ? 'a new' : 'a'} cover photo
                       </p>
                       <p className="text-xs text-gray-500">This image will be used as the thumbnail for your content card</p>
                       <p className="text-xs text-gray-500">PNG, JPG, GIF up to 50MB</p>
