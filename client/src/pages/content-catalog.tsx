@@ -18,7 +18,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useStore } from "@/store/useStore";
 
 // Media Preview Component
-function MediaPreview({ mediaAssetIds }: { mediaAssetIds: (string | null)[] }) {
+function MediaPreview({ mediaAssetIds, coverPhoto }: { mediaAssetIds: (string | null)[], coverPhoto?: string | null }) {
   // Filter out null/undefined values
   const validIds = (mediaAssetIds || []).filter((id): id is string => !!id);
   
@@ -61,6 +61,23 @@ function MediaPreview({ mediaAssetIds }: { mediaAssetIds: (string | null)[] }) {
 
   const firstAsset = mediaAssets[0];
   console.log('MediaPreview firstAsset:', firstAsset);
+  
+  // Use cover photo as primary thumbnail if available
+  if (coverPhoto) {
+    return (
+      <div className="w-full h-40 rounded-md mb-3 overflow-hidden bg-gray-100">
+        <img 
+          src={coverPhoto} 
+          alt="Cover Photo"
+          className="w-full h-full object-cover"
+          onError={(e) => {
+            console.error('Cover photo failed to load:', coverPhoto);
+            e.currentTarget.style.display = 'none';
+          }}
+        />
+      </div>
+    );
+  }
   
   if (!firstAsset || !firstAsset.mimeType) {
     return (
@@ -128,6 +145,7 @@ interface ContentPiece {
   status: string;
   createdAt: string;
   mediaAssets?: string[] | null;
+  coverPhoto?: string | null;
 }
 
 const platformIcons: Record<string, { icon: any; color: string; name: string }> = {
@@ -152,6 +170,8 @@ export default function ContentCatalogPage() {
   });
   const [selectedMedia, setSelectedMedia] = useState<File | null>(null);
   const [mediaPreview, setMediaPreview] = useState<string | null>(null);
+  const [selectedCoverPhoto, setSelectedCoverPhoto] = useState<File | null>(null);
+  const [coverPhotoPreview, setCoverPhotoPreview] = useState<string | null>(null);
 
   // Fetch content pieces from database
   const { data: contentPieces = [], isLoading } = useQuery<ContentPiece[]>({
@@ -196,11 +216,45 @@ export default function ContentCatalogPage() {
         mediaAssets = [mediaAsset.media.id];
       }
       
+      // Upload cover photo if there is one
+      let coverPhotoUrl = null;
+      
+      if (selectedCoverPhoto) {
+        // Get upload URL for cover photo
+        const coverUploadResponse = await apiRequest('/api/objects/upload', 'POST', {});
+        const coverUploadData = await coverUploadResponse.json();
+        
+        // Upload the cover photo
+        await fetch(coverUploadData.uploadURL, {
+          method: 'PUT',
+          body: selectedCoverPhoto,
+          headers: {
+            'Content-Type': selectedCoverPhoto.type
+          }
+        });
+        
+        // Save cover photo asset to database
+        const coverMediaResponse = await apiRequest('/api/media', 'PUT', {
+          mediaURL: coverUploadData.uploadURL,
+          organizationId: currentOrganization?.id,
+          filename: selectedCoverPhoto.name,
+          originalName: selectedCoverPhoto.name,
+          mimeType: selectedCoverPhoto.type,
+          size: selectedCoverPhoto.size,
+          tags: [],
+          metadata: {}
+        });
+        
+        const coverMediaAsset = await coverMediaResponse.json();
+        coverPhotoUrl = coverMediaAsset.media.url;
+      }
+      
       // Create the post in database
       const postData = {
         title: data.title,
         caption: data.caption,
         mediaAssets: mediaAssets,
+        coverPhoto: coverPhotoUrl,
         hashtags: [],
         scheduledFor: data.scheduledFor ? new Date(data.scheduledFor).toISOString() : null,
         status: 'scheduled',
@@ -236,6 +290,8 @@ export default function ContentCatalogPage() {
     setSelectedDate(null);
     setSelectedMedia(null);
     setMediaPreview(null);
+    setSelectedCoverPhoto(null);
+    setCoverPhotoPreview(null);
   };
 
   const getWeekDays = (startDate: Date) => {
@@ -294,6 +350,38 @@ export default function ContentCatalogPage() {
       const reader = new FileReader();
       reader.onload = (e) => {
         setMediaPreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleCoverPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Check if it's an image file
+      if (!file.type.startsWith('image/')) {
+        toast({ 
+          title: "Error", 
+          description: "Cover photo must be an image file", 
+          variant: "destructive" 
+        });
+        return;
+      }
+      
+      // Check file size (50MB = 50 * 1024 * 1024 bytes)
+      if (file.size > 50 * 1024 * 1024) {
+        toast({ 
+          title: "Error", 
+          description: "File size must be less than 50MB", 
+          variant: "destructive" 
+        });
+        return;
+      }
+      
+      setSelectedCoverPhoto(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setCoverPhotoPreview(e.target?.result as string);
       };
       reader.readAsDataURL(file);
     }
@@ -615,7 +703,7 @@ export default function ContentCatalogPage() {
 
                       {/* Show media asset if available */}
                       {content.mediaAssets && Array.isArray(content.mediaAssets) && content.mediaAssets.length > 0 && content.mediaAssets.some(id => id !== null) ? (
-                        <MediaPreview mediaAssetIds={content.mediaAssets} />
+                        <MediaPreview mediaAssetIds={content.mediaAssets} coverPhoto={content.coverPhoto} />
                       ) : (
                         <div className="w-full h-40 rounded-md mb-3 overflow-hidden bg-gray-100 flex items-center justify-center">
                           <span className="text-gray-400 text-xs">
@@ -755,6 +843,59 @@ export default function ContentCatalogPage() {
                         setSelectedMedia(null);
                         setMediaPreview(null);
                       }}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Cover Photo */}
+            <div>
+              <Label htmlFor="cover-photo">Cover Photo (Optional)</Label>
+              <div className="mt-2">
+                <input
+                  type="file"
+                  id="cover-photo"
+                  accept="image/*"
+                  onChange={handleCoverPhotoChange}
+                  className="hidden"
+                  data-testid="input-cover-photo"
+                />
+                <label
+                  htmlFor="cover-photo"
+                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
+                >
+                  {coverPhotoPreview ? (
+                    <img
+                      src={coverPhotoPreview}
+                      alt="Cover Photo Preview"
+                      className="w-full h-full object-cover rounded-lg"
+                      data-testid="img-cover-photo-preview"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                      <Plus className="w-8 h-8 mb-2 text-gray-500" />
+                      <p className="mb-2 text-sm text-gray-500">
+                        <span className="font-semibold">Click to upload</span> a cover photo
+                      </p>
+                      <p className="text-xs text-gray-500">This image will be used as the thumbnail for your content card</p>
+                      <p className="text-xs text-gray-500">PNG, JPG, GIF up to 50MB</p>
+                    </div>
+                  )}
+                </label>
+                {selectedCoverPhoto && (
+                  <div className="mt-2 flex items-center justify-between text-sm text-gray-600">
+                    <span>{selectedCoverPhoto.name}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedCoverPhoto(null);
+                        setCoverPhotoPreview(null);
+                      }}
+                      data-testid="button-remove-cover-photo"
                     >
                       Remove
                     </Button>

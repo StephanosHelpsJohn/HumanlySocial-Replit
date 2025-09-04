@@ -160,6 +160,7 @@ export const posts = pgTable("posts", {
   title: varchar("title", { length: 255 }),
   caption: text("caption"),
   mediaAssets: jsonb("media_assets").default('[]'),
+  coverPhoto: varchar("cover_photo", { length: 500 }),
   hashtags: jsonb("hashtags").default('[]'),
   platforms: jsonb("platforms").default('["instagram"]'),
   scheduledFor: timestamp("scheduled_for"),
