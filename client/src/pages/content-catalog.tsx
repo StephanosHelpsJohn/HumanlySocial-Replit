@@ -431,9 +431,77 @@ export default function ContentCatalogPage() {
 
   const updateContentMutation = useMutation({
     mutationFn: async (data: any) => {
+      // Handle media upload if new media is selected
+      let mediaAssets: string[] = editingContent?.mediaAssets || [];
+      
+      if (selectedMedia) {
+        // Get upload URL
+        const uploadResponse = await apiRequest('/api/objects/upload', 'POST', {});
+        const uploadData = await uploadResponse.json();
+        
+        // Upload the image
+        await fetch(uploadData.uploadURL, {
+          method: 'PUT',
+          body: selectedMedia,
+          headers: {
+            'Content-Type': selectedMedia.type
+          }
+        });
+        
+        // Save media asset to database
+        const mediaResponse = await apiRequest('/api/media', 'PUT', {
+          mediaURL: uploadData.uploadURL,
+          organizationId: currentOrganization?.id,
+          filename: selectedMedia.name,
+          originalName: selectedMedia.name,
+          mimeType: selectedMedia.type,
+          size: selectedMedia.size,
+          tags: [],
+          metadata: {}
+        });
+        
+        const mediaAsset = await mediaResponse.json();
+        mediaAssets = [mediaAsset.media.id];
+      }
+      
+      // Handle cover photo upload if new cover photo is selected
+      let coverPhotoUrl = editingContent?.coverPhoto || null;
+      
+      if (selectedCoverPhoto) {
+        // Get upload URL for cover photo
+        const coverUploadResponse = await apiRequest('/api/objects/upload', 'POST', {});
+        const coverUploadData = await coverUploadResponse.json();
+        
+        // Upload the cover photo
+        await fetch(coverUploadData.uploadURL, {
+          method: 'PUT',
+          body: selectedCoverPhoto,
+          headers: {
+            'Content-Type': selectedCoverPhoto.type
+          }
+        });
+        
+        // Save cover photo asset to database
+        const coverMediaResponse = await apiRequest('/api/media', 'PUT', {
+          mediaURL: coverUploadData.uploadURL,
+          organizationId: currentOrganization?.id,
+          filename: selectedCoverPhoto.name,
+          originalName: selectedCoverPhoto.name,
+          mimeType: selectedCoverPhoto.type,
+          size: selectedCoverPhoto.size,
+          tags: [],
+          metadata: {}
+        });
+        
+        const coverMediaAsset = await coverMediaResponse.json();
+        coverPhotoUrl = coverMediaAsset.media.url;
+      }
+      
       const updateData = {
         title: data.title,
         caption: data.caption,
+        mediaAssets: mediaAssets,
+        coverPhoto: coverPhotoUrl,
         scheduledFor: selectedDate?.toISOString() || null,
         platforms: data.platforms
       };
@@ -795,15 +863,6 @@ export default function ContentCatalogPage() {
             <div>
               <Label htmlFor="media">Image/Photo/Video</Label>
               <div className="mt-2">
-                {/* Show existing media when editing */}
-                {editingContent && editingContent.mediaAssets && editingContent.mediaAssets.length > 0 && !mediaPreview ? (
-                  <div className="mb-4">
-                    <div className="text-sm text-gray-600 mb-2">Current Media:</div>
-                    <MediaPreview mediaAssetIds={editingContent.mediaAssets} coverPhoto={editingContent.coverPhoto} />
-                    <div className="text-xs text-gray-500">Upload a new file to replace the current media</div>
-                  </div>
-                ) : null}
-                
                 <input
                   type="file"
                   id="media"
@@ -812,36 +871,58 @@ export default function ContentCatalogPage() {
                   className="hidden"
                   data-testid="input-content-media"
                 />
-                <label
-                  htmlFor="media"
-                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
-                >
-                  {mediaPreview ? (
-                    selectedMedia?.type.startsWith('video/') ? (
-                      <video
-                        src={mediaPreview}
-                        className="w-full h-full object-cover rounded-lg"
-                        controls
-                        data-testid="video-content-preview"
-                      />
-                    ) : (
-                      <img
-                        src={mediaPreview}
-                        alt="Preview"
-                        className="w-full h-full object-cover rounded-lg"
-                        data-testid="img-content-preview"
-                      />
-                    )
-                  ) : (
-                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                      <Plus className="w-8 h-8 mb-2 text-gray-500" />
-                      <p className="mb-2 text-sm text-gray-500">
-                        <span className="font-semibold">Click to upload</span> {editingContent ? 'a new' : 'an'} image or video
-                      </p>
-                      <p className="text-xs text-gray-500">PNG, JPG, GIF, MP4, MOV up to 50MB</p>
+                
+                {/* Show existing media as clickable for replacement, or new media preview, or upload box */}
+                {(editingContent && editingContent.mediaAssets && editingContent.mediaAssets.length > 0 && !mediaPreview) ? (
+                  <label
+                    htmlFor="media"
+                    className="block cursor-pointer"
+                  >
+                    <div className="text-sm text-gray-600 mb-2">Current Media:</div>
+                    <div className="relative group">
+                      <MediaPreview mediaAssetIds={editingContent.mediaAssets} coverPhoto={editingContent.coverPhoto} />
+                      <div className="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg">
+                        <div className="text-white text-center">
+                          <Plus className="w-8 h-8 mb-2 mx-auto" />
+                          <p className="text-sm font-semibold">Click to replace</p>
+                        </div>
+                      </div>
                     </div>
-                  )}
-                </label>
+                    <div className="text-xs text-gray-500 mt-2">Click on the image above to replace it</div>
+                  </label>
+                ) : (
+                  <label
+                    htmlFor="media"
+                    className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
+                  >
+                    {mediaPreview ? (
+                      selectedMedia?.type.startsWith('video/') ? (
+                        <video
+                          src={mediaPreview}
+                          className="w-full h-full object-cover rounded-lg"
+                          controls
+                          data-testid="video-content-preview"
+                        />
+                      ) : (
+                        <img
+                          src={mediaPreview}
+                          alt="Preview"
+                          className="w-full h-full object-cover rounded-lg"
+                          data-testid="img-content-preview"
+                        />
+                      )
+                    ) : (
+                      <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                        <Plus className="w-8 h-8 mb-2 text-gray-500" />
+                        <p className="mb-2 text-sm text-gray-500">
+                          <span className="font-semibold">Click to upload</span> an image or video
+                        </p>
+                        <p className="text-xs text-gray-500">PNG, JPG, GIF, MP4, MOV up to 50MB</p>
+                      </div>
+                    )}
+                  </label>
+                )}
+                
                 {selectedMedia && (
                   <div className="mt-2 flex items-center justify-between text-sm text-gray-600">
                     <span>{selectedMedia.name}</span>
