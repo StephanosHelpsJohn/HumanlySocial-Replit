@@ -42,6 +42,23 @@ function MediaPreview({ mediaAssetIds, coverPhoto }: { mediaAssetIds: (string | 
     enabled: validIds.length > 0,
   });
 
+  // Use cover photo as primary thumbnail if available (check this first!)
+  if (coverPhoto) {
+    return (
+      <div className="w-full h-40 rounded-md mb-3 overflow-hidden bg-gray-100">
+        <img 
+          src={coverPhoto} 
+          alt="Cover Photo"
+          className="w-full h-full object-cover"
+          onError={(e) => {
+            console.error('Cover photo failed to load:', coverPhoto);
+            e.currentTarget.style.display = 'none';
+          }}
+        />
+      </div>
+    );
+  }
+
   if (error) {
     console.error('MediaPreview error:', error);
     return (
@@ -61,23 +78,6 @@ function MediaPreview({ mediaAssetIds, coverPhoto }: { mediaAssetIds: (string | 
 
   const firstAsset = mediaAssets[0];
   console.log('MediaPreview firstAsset:', firstAsset);
-  
-  // Use cover photo as primary thumbnail if available
-  if (coverPhoto) {
-    return (
-      <div className="w-full h-40 rounded-md mb-3 overflow-hidden bg-gray-100">
-        <img 
-          src={coverPhoto} 
-          alt="Cover Photo"
-          className="w-full h-full object-cover"
-          onError={(e) => {
-            console.error('Cover photo failed to load:', coverPhoto);
-            e.currentTarget.style.display = 'none';
-          }}
-        />
-      </div>
-    );
-  }
   
   if (!firstAsset || !firstAsset.mimeType) {
     return (
@@ -233,20 +233,12 @@ export default function ContentCatalogPage() {
           }
         });
         
-        // Save cover photo asset to database
-        const coverMediaResponse = await apiRequest('/api/media', 'PUT', {
-          mediaURL: coverUploadData.uploadURL,
-          organizationId: currentOrganization?.id,
-          filename: selectedCoverPhoto.name,
-          originalName: selectedCoverPhoto.name,
-          mimeType: selectedCoverPhoto.type,
-          size: selectedCoverPhoto.size,
-          tags: [],
-          metadata: {}
-        });
-        
-        const coverMediaAsset = await coverMediaResponse.json();
-        coverPhotoUrl = coverMediaAsset.media.url;
+        // Extract the object path from the upload URL and convert to public viewing URL
+        const uploadURL = new URL(coverUploadData.uploadURL);
+        const pathname = uploadURL.pathname;
+        // Normalize path to avoid doubling /objects/ prefix
+        const publicPath = pathname.startsWith('/objects/') ? pathname : `/objects${pathname}`;
+        coverPhotoUrl = publicPath;
       }
       
       // Create the post in database
@@ -481,20 +473,12 @@ export default function ContentCatalogPage() {
           }
         });
         
-        // Save cover photo asset to database
-        const coverMediaResponse = await apiRequest('/api/media', 'PUT', {
-          mediaURL: coverUploadData.uploadURL,
-          organizationId: currentOrganization?.id,
-          filename: selectedCoverPhoto.name,
-          originalName: selectedCoverPhoto.name,
-          mimeType: selectedCoverPhoto.type,
-          size: selectedCoverPhoto.size,
-          tags: [],
-          metadata: {}
-        });
-        
-        const coverMediaAsset = await coverMediaResponse.json();
-        coverPhotoUrl = coverMediaAsset.media.url;
+        // Extract the object path from the upload URL and convert to public viewing URL
+        const uploadURL = new URL(coverUploadData.uploadURL);
+        const pathname = uploadURL.pathname;
+        // Normalize path to avoid doubling /objects/ prefix
+        const publicPath = pathname.startsWith('/objects/') ? pathname : `/objects${pathname}`;
+        coverPhotoUrl = publicPath;
       }
       
       const updateData = {
@@ -770,8 +754,8 @@ export default function ContentCatalogPage() {
                       </div>
 
                       {/* Show media asset if available */}
-                      {content.mediaAssets && Array.isArray(content.mediaAssets) && content.mediaAssets.length > 0 && content.mediaAssets.some(id => id !== null) ? (
-                        <MediaPreview mediaAssetIds={content.mediaAssets} coverPhoto={content.coverPhoto} />
+                      {(content.mediaAssets && Array.isArray(content.mediaAssets) && content.mediaAssets.length > 0 && content.mediaAssets.some(id => id !== null)) || content.coverPhoto ? (
+                        <MediaPreview mediaAssetIds={content.mediaAssets || []} coverPhoto={content.coverPhoto} />
                       ) : (
                         <div className="w-full h-40 rounded-md mb-3 overflow-hidden bg-gray-100 flex items-center justify-center">
                           <span className="text-gray-400 text-xs">
