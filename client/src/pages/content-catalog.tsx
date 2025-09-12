@@ -236,9 +236,10 @@ export default function ContentCatalogPage() {
         // Extract the object path from the upload URL and convert to public viewing URL
         const uploadURL = new URL(coverUploadData.uploadURL);
         const pathname = uploadURL.pathname;
-        // Normalize path to avoid doubling /objects/ prefix
-        const publicPath = pathname.startsWith('/objects/') ? pathname : `/objects${pathname}`;
-        coverPhotoUrl = publicPath;
+        // Extract just the uploads/id part from the path
+        const uploadsMatch = pathname.match(/\/uploads\/[^/]+$/);
+        const objectPath = uploadsMatch ? uploadsMatch[0] : pathname;
+        coverPhotoUrl = `/objects${objectPath}`;
       }
       
       // Create the post in database
@@ -418,6 +419,12 @@ export default function ContentCatalogPage() {
     if (content.imageUrl) {
       setMediaPreview(content.imageUrl);
     }
+    // Set the cover photo preview if one exists
+    if (content.coverPhoto) {
+      setCoverPhotoPreview(content.coverPhoto);
+    } else {
+      setCoverPhotoPreview(null);
+    }
     setDialogOpen(true);
   };
 
@@ -476,9 +483,10 @@ export default function ContentCatalogPage() {
         // Extract the object path from the upload URL and convert to public viewing URL
         const uploadURL = new URL(coverUploadData.uploadURL);
         const pathname = uploadURL.pathname;
-        // Normalize path to avoid doubling /objects/ prefix
-        const publicPath = pathname.startsWith('/objects/') ? pathname : `/objects${pathname}`;
-        coverPhotoUrl = publicPath;
+        // Extract just the uploads/id part from the path
+        const uploadsMatch = pathname.match(/\/uploads\/[^/]+$/);
+        const objectPath = uploadsMatch ? uploadsMatch[0] : pathname;
+        coverPhotoUrl = `/objects${objectPath}`;
       }
       
       const updateData = {
@@ -929,21 +937,6 @@ export default function ContentCatalogPage() {
             <div>
               <Label htmlFor="cover-photo">Cover Photo (Optional)</Label>
               <div className="mt-2">
-                {/* Show existing cover photo when editing */}
-                {editingContent && editingContent.coverPhoto && !coverPhotoPreview ? (
-                  <div className="mb-4">
-                    <div className="text-sm text-gray-600 mb-2">Current Cover Photo:</div>
-                    <div className="w-full h-32 rounded-md mb-3 overflow-hidden bg-gray-100">
-                      <img 
-                        src={editingContent.coverPhoto} 
-                        alt="Current Cover Photo"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="text-xs text-gray-500">Upload a new file to replace the current cover photo</div>
-                  </div>
-                ) : null}
-                
                 <input
                   type="file"
                   id="cover-photo"
@@ -952,43 +945,60 @@ export default function ContentCatalogPage() {
                   className="hidden"
                   data-testid="input-cover-photo"
                 />
-                <label
-                  htmlFor="cover-photo"
-                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
-                >
-                  {coverPhotoPreview ? (
-                    <img
-                      src={coverPhotoPreview}
-                      alt="Cover Photo Preview"
-                      className="w-full h-full object-cover rounded-lg"
-                      data-testid="img-cover-photo-preview"
-                    />
-                  ) : (
+                
+                {coverPhotoPreview ? (
+                  <div>
+                    <div className="text-sm text-gray-600 mb-2">Cover Photo:</div>
+                    <label
+                      htmlFor="cover-photo"
+                      className="block cursor-pointer relative group"
+                    >
+                      <div className="w-full h-32 rounded-md mb-3 overflow-hidden bg-gray-100 relative">
+                        <img
+                          src={coverPhotoPreview}
+                          alt="Cover Photo"
+                          className="w-full h-full object-cover"
+                          data-testid="img-cover-photo-preview"
+                        />
+                        <div className="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                          <div className="text-white text-center">
+                            <Plus className="w-8 h-8 mb-2 mx-auto" />
+                            <p className="text-sm font-semibold">Click to replace</p>
+                          </div>
+                        </div>
+                      </div>
+                    </label>
+                    <div className="text-xs text-gray-500 mb-2">Click on the image above to replace it</div>
+                    {selectedCoverPhoto && (
+                      <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
+                        <span>{selectedCoverPhoto.name}</span>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedCoverPhoto(null);
+                            setCoverPhotoPreview(editingContent?.coverPhoto || null);
+                          }}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <label
+                    htmlFor="cover-photo"
+                    className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
+                  >
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                       <Plus className="w-8 h-8 mb-2 text-gray-500" />
                       <p className="mb-2 text-sm text-gray-500">
-                        <span className="font-semibold">Click to upload</span> {editingContent && editingContent.coverPhoto ? 'a new' : 'a'} cover photo
+                        <span className="font-semibold">Click to upload</span> a cover photo
                       </p>
                       <p className="text-xs text-gray-500">This image will be used as the thumbnail for your content card</p>
                       <p className="text-xs text-gray-500">PNG, JPG, GIF up to 50MB</p>
                     </div>
-                  )}
-                </label>
-                {selectedCoverPhoto && (
-                  <div className="mt-2 flex items-center justify-between text-sm text-gray-600">
-                    <span>{selectedCoverPhoto.name}</span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setSelectedCoverPhoto(null);
-                        setCoverPhotoPreview(null);
-                      }}
-                      data-testid="button-remove-cover-photo"
-                    >
-                      Remove
-                    </Button>
-                  </div>
+                  </label>
                 )}
               </div>
             </div>
