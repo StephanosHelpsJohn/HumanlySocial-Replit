@@ -640,6 +640,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       if (req.body.platforms !== undefined) updateData.platforms = req.body.platforms;
       if (req.body.status !== undefined) updateData.status = req.body.status;
+      if (req.body.mediaAssets !== undefined) updateData.mediaAssets = req.body.mediaAssets;
+      if (req.body.coverPhoto !== undefined) updateData.coverPhoto = req.body.coverPhoto;
       
       updateData.updatedAt = new Date();
 
