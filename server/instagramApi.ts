@@ -206,9 +206,11 @@ export class InstagramApiService {
    */
   static async getComprehensiveAnalytics(accessToken: string): Promise<any> {
     try {
-      const userInfo = await this.getUserInfo(accessToken);
-      const accountInsights = await this.getAccountInsights(accessToken);
-      const media = await this.getUserMedia(accessToken, 50);
+      const [userInfo, accountInsights, media] = await Promise.all([
+        this.getUserInfo(accessToken),
+        this.getAccountInsights(accessToken),
+        this.getUserMedia(accessToken, 50)
+      ]);
 
       // Calculate aggregated metrics from recent media
       let totalImpressions = 0;
@@ -221,9 +223,21 @@ export class InstagramApiService {
       let reelPlays = 0;
       let videoWatchTime = 0;
 
-      for (const mediaItem of media) {
-        try {
-          const insights = await this.getMediaInsights(mediaItem.id, accessToken, mediaItem.media_type);
+      // Fetch all media insights concurrently
+      const mediaInsightsResults = await Promise.all(
+        media.map(async (mediaItem) => {
+          try {
+            const insights = await this.getMediaInsights(mediaItem.id, accessToken, mediaItem.media_type);
+            return { mediaItem, insights };
+          } catch (insightError) {
+            console.warn(`Could not fetch insights for media ${mediaItem.id}`);
+            return { mediaItem, insights: null };
+          }
+        })
+      );
+
+      for (const { mediaItem, insights } of mediaInsightsResults) {
+        if (insights) {
           totalImpressions += insights.impressions || 0;
           totalReach += insights.reach || 0;
           totalEngagement += insights.engagement || 0;
@@ -236,8 +250,10 @@ export class InstagramApiService {
             reelPlays += insights.reel_plays || 0;
             videoWatchTime += insights.reel_watch_time || 0;
           }
-        } catch (insightError) {
-          console.warn(`Could not fetch insights for media ${mediaItem.id}`);
+        } else {
+          // Use basic metrics as fallback if insights are unavailable
+          totalLikes += mediaItem.like_count || 0;
+          totalComments += mediaItem.comments_count || 0;
         }
       }
 
@@ -393,57 +409,57 @@ export class InstagramApiService {
     try {
       const accounts = await storage.getInstagramAccountsByOrganization(organizationId);
       
-      for (const account of accounts) {
-        if (!account.isActive || !account.accessToken) continue;
+      await Promise.all(accounts.map(async (account) => {
+        if (!account.isActive || !account.accessToken) return;
         
         try {
           // Validate token first
           const isValid = await this.validateAccessToken(account.accessToken);
           if (!isValid) {
             await storage.updateInstagramAccount(account.id, { isActive: false });
-            continue;
+            return;
           }
 
           // Get comprehensive analytics
           const analytics = await this.getComprehensiveAnalytics(account.accessToken);
           
-          // Update account info
-          await storage.updateInstagramAccount(account.id, {
-            username: analytics.username || account.username
-          });
-          
-          // Create comprehensive analytics metrics
-          await storage.createAnalyticsMetric({
-            organizationId,
-            instagramAccountId: account.id,
-            date: new Date(),
-            followers: analytics.followers,
-            following: analytics.following,
-            posts: analytics.posts,
-            impressions: analytics.totalImpressions,
-            reach: analytics.totalReach,
-            engagement: analytics.totalEngagement,
-            engagementRate: analytics.engagementRate.toString(),
-            metadata: {
-              profileVisits: analytics.profileVisits,
-              websiteClicks: analytics.websiteClicks,
-              storyViews: analytics.storyViews,
-              storyCompletionRate: analytics.storyCompletionRate,
-              reelPlays: analytics.reelPlays,
-              videoWatchTime: analytics.videoWatchTime,
-              followerGrowthRate: analytics.followerGrowthRate,
-              averageImpressions: analytics.averageImpressions,
-              averageEngagement: analytics.averageEngagement,
-              topPerformingPosts: analytics.topPerformingPosts,
-              lastSyncTime: analytics.lastSyncTime
-            }
-          });
+          // Update account info and create analytics metric
+          await Promise.all([
+            storage.updateInstagramAccount(account.id, {
+              username: analytics.username || account.username
+            }),
+            storage.createAnalyticsMetric({
+              organizationId,
+              instagramAccountId: account.id,
+              date: new Date(),
+              followers: analytics.followers,
+              following: analytics.following,
+              posts: analytics.posts,
+              impressions: analytics.totalImpressions,
+              reach: analytics.totalReach,
+              engagement: analytics.totalEngagement,
+              engagementRate: analytics.engagementRate.toString(),
+              metadata: {
+                profileVisits: analytics.profileVisits,
+                websiteClicks: analytics.websiteClicks,
+                storyViews: analytics.storyViews,
+                storyCompletionRate: analytics.storyCompletionRate,
+                reelPlays: analytics.reelPlays,
+                videoWatchTime: analytics.videoWatchTime,
+                followerGrowthRate: analytics.followerGrowthRate,
+                averageImpressions: analytics.averageImpressions,
+                averageEngagement: analytics.averageEngagement,
+                topPerformingPosts: analytics.topPerformingPosts,
+                lastSyncTime: analytics.lastSyncTime
+              }
+            })
+          ]);
           
         } catch (error) {
           console.error(`Error syncing account ${account.username}:`, error);
           // Continue with other accounts
         }
-      }
+      }));
     } catch (error) {
       console.error('Error syncing Instagram accounts:', error);
       throw error;
