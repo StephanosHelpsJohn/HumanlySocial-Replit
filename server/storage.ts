@@ -112,7 +112,9 @@ export interface IStorage {
   
   // AI Report operations
   getAIReports(orgId: string): Promise<AIReport[]>;
+  getAIReport(id: string): Promise<AIReport | undefined>;
   createAIReport(report: InsertAIReport): Promise<AIReport>;
+  updateAIReport(id: string, report: Partial<InsertAIReport>): Promise<AIReport>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -467,9 +469,23 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(aiReports.createdAt));
   }
 
+  async getAIReport(id: string): Promise<AIReport | undefined> {
+    const [report] = await db.select().from(aiReports).where(eq(aiReports.id, id));
+    return report;
+  }
+
   async createAIReport(report: InsertAIReport): Promise<AIReport> {
     const [created] = await db.insert(aiReports).values(report).returning();
     return created;
+  }
+
+  async updateAIReport(id: string, report: Partial<InsertAIReport>): Promise<AIReport> {
+    const [updated] = await db
+      .update(aiReports)
+      .set(report)
+      .where(eq(aiReports.id, id))
+      .returning();
+    return updated;
   }
 }
 

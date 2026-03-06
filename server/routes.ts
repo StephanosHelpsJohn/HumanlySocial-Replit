@@ -1266,8 +1266,7 @@ ${formData.budget || 'Recommended: $500-1000/month split between tools ($200), c
       const { content, title } = req.body;
 
       // Get the strategy to check ownership
-      const strategies = await storage.getAIReports(''); // We need to modify this to get by ID
-      const strategy = strategies.find(s => s.id === strategyId);
+      const strategy = await storage.getAIReport(strategyId);
       
       if (!strategy) {
         return res.status(404).json({ message: "Strategy not found" });
@@ -1279,16 +1278,10 @@ ${formData.budget || 'Recommended: $500-1000/month split between tools ($200), c
         return res.status(403).json({ message: "Access denied" });
       }
 
-      // Update the strategy - we need to add this method to storage
-      // For now, create a new one with updated content
-      const updatedStrategy = await storage.createAIReport({
-        organizationId: strategy.organizationId,
-        type: 'content_strategy',
+      // Update the strategy
+      const updatedStrategy = await storage.updateAIReport(strategyId, {
         title: title || strategy.title,
-        content: content,
-        insights: Array.isArray(strategy.insights) ? strategy.insights : [],
-        recommendations: Array.isArray(strategy.recommendations) ? strategy.recommendations : [],
-        generatedBy: userId
+        content: content || strategy.content,
       });
 
       res.json(updatedStrategy);
