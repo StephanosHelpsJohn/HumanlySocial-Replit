@@ -11,7 +11,6 @@ import { insertCreatorSchema, insertMessageSchema, insertMediaAssetSchema, inser
 import { seedDummyData } from "./seedData";
 import multer from "multer";
 import sharp from "sharp";
-import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
