@@ -12,7 +12,6 @@ import {
   analyticsMetrics,
   aiReports,
   type User,
-  type UpsertUser,
   type Organization,
   type InsertOrganization,
   type UserOrganization,
@@ -43,7 +42,7 @@ export interface IStorage {
   // User operations (required for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   getAllUsers(): Promise<User[]>;
-  upsertUser(user: UpsertUser): Promise<User>;
+  upsertUser(user: typeof users.$inferInsert): Promise<User>;
   
   // Organization operations
   getOrganization(id: string): Promise<Organization | undefined>;
@@ -128,7 +127,7 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(users).orderBy(desc(users.createdAt));
   }
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
+  async upsertUser(userData: typeof users.$inferInsert): Promise<User> {
     const [user] = await db
       .insert(users)
       .values(userData)
