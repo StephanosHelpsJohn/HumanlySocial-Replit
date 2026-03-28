@@ -1,15 +1,16 @@
 import passport from 'passport';
 import type { Express } from 'express';
 import { storage } from './storage';
+import type { Strategy as InstagramStrategyType } from 'passport-instagram';
 
 // Since passport-instagram doesn't have ES6 exports, we'll use a dynamic import
-let InstagramStrategy: any;
+let InstagramStrategy: typeof InstagramStrategyType;
 
 export interface InstagramProfile {
   id: string;
   username: string;
   displayName: string;
-  photos: Array<{ value: string }>;
+  photos?: Array<{ value: string }>;
   provider: string;
   _raw: string;
   _json: any;
@@ -54,7 +55,7 @@ export async function setupInstagramAuth(app: Express) {
     callbackURL,
     scope: ['user_profile', 'user_media'],
     passReqToCallback: true
-  },
+  } as any, // Cast to any to bypass the scope issue in definitely typed definition
   async (req: any, accessToken: string, refreshToken: string, profile: InstagramProfile, done: any) => {
     try {
       // Get the organization ID from the session state
