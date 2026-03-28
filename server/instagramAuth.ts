@@ -1,5 +1,5 @@
 import passport from 'passport';
-import type { Express } from 'express';
+import type { Express, Request } from 'express';
 import { storage } from './storage';
 
 // Since passport-instagram doesn't have ES6 exports, we'll use a dynamic import
@@ -25,7 +25,7 @@ export async function setupInstagramAuth(app: Express) {
     console.warn('Instagram OAuth not configured - missing INSTAGRAM_CLIENT_ID or INSTAGRAM_CLIENT_SECRET');
     
     // Add fallback route when Instagram OAuth is not configured
-    app.get('/api/auth/instagram', (req: any, res) => {
+    app.get('/api/auth/instagram', (req: Request<{}, {}, {}, { organizationId?: string }>, res) => {
       const organizationId = req.query.organizationId;
       if (!organizationId) {
         return res.status(400).json({ error: 'Organization ID required' });
@@ -105,7 +105,7 @@ export async function setupInstagramAuth(app: Express) {
   }));
 
   // Instagram OAuth routes
-  app.get('/api/auth/instagram', (req: any, res, next) => {
+  app.get('/api/auth/instagram', (req: Request<{}, {}, {}, { organizationId?: string }>, res, next) => {
     // Store organization ID in state parameter
     const organizationId = req.query.organizationId;
     if (!organizationId) {
