@@ -393,15 +393,15 @@ export class InstagramApiService {
     try {
       const accounts = await storage.getInstagramAccountsByOrganization(organizationId);
       
-      for (const account of accounts) {
-        if (!account.isActive || !account.accessToken) continue;
+      await Promise.all(accounts.map(async (account) => {
+        if (!account.isActive || !account.accessToken) return;
         
         try {
           // Validate token first
           const isValid = await this.validateAccessToken(account.accessToken);
           if (!isValid) {
             await storage.updateInstagramAccount(account.id, { isActive: false });
-            continue;
+            return;
           }
 
           // Get comprehensive analytics
@@ -443,7 +443,7 @@ export class InstagramApiService {
           console.error(`Error syncing account ${account.username}:`, error);
           // Continue with other accounts
         }
-      }
+      }));
     } catch (error) {
       console.error('Error syncing Instagram accounts:', error);
       throw error;
