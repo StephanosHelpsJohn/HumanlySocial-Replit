@@ -7,7 +7,7 @@ import { InstagramApiService } from "./instagramApi";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { ObjectPermission } from "./objectAcl";
 import { Server as SocketIOServer } from "socket.io";
-import { insertCreatorSchema, insertMessageSchema, insertMediaAssetSchema, insertPostSchema, insertInstagramAccountSchema } from "@shared/schema";
+import { insertCreatorSchema, insertMessageSchema, insertMediaAssetSchema, insertPostSchema } from "@shared/schema";
 import { seedDummyData } from "./seedData";
 import multer from "multer";
 import sharp from "sharp";
