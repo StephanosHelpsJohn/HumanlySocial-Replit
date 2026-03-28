@@ -1,6 +1,16 @@
 import passport from 'passport';
-import type { Express } from 'express';
+import type { Express, Request } from 'express';
 import { storage } from './storage';
+
+declare global {
+  namespace Express {
+    interface User {
+      claims?: { sub?: string; [key: string]: any };
+      instagramAccount?: any;
+      [key: string]: any;
+    }
+  }
+}
 
 // Since passport-instagram doesn't have ES6 exports, we'll use a dynamic import
 let InstagramStrategy: any;
@@ -55,10 +65,11 @@ export async function setupInstagramAuth(app: Express) {
     scope: ['user_profile', 'user_media'],
     passReqToCallback: true
   },
-  async (req: any, accessToken: string, refreshToken: string, profile: InstagramProfile, done: any) => {
+  async (req: Request, accessToken: string, refreshToken: string, profile: InstagramProfile, done: (error: any, user?: any, info?: any) => void) => {
     try {
       // Get the organization ID from the session state
-      const state = JSON.parse(req.query.state || '{}');
+      const stateQuery = req.query.state as string | undefined;
+      const state = JSON.parse(stateQuery || '{}');
       const organizationId = state.organizationId;
       const userId = req.user?.claims?.sub;
 
