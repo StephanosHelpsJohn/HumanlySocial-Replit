@@ -65,6 +65,13 @@ export async function setupVite(app: Express, server: Server) {
       next(e);
     }
   });
+
+  app.use((err: Error & { status?: number; statusCode?: number }, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    const status = err.status || err.statusCode || 500;
+    const message = err.message || "Internal Server Error";
+    res.status(status).json({ message });
+    throw err;
+  });
 }
 
 export function serveStatic(app: Express) {
