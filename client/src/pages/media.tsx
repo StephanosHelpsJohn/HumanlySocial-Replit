@@ -14,25 +14,27 @@ import { useToast } from "@/hooks/use-toast";
 import { generateVideoThumbnail } from "@/utils/videoThumbnail";
 import { FileText, File, Image, Video, Download, FileSpreadsheet, FileImage, FileArchive, FileCode } from "lucide-react";
 
+const ICON_MAPPINGS = [
+  { keywords: ['pdf'], icon: FileText, color: '#DC2626' },
+  { keywords: ['word', 'document'], icon: FileText, color: '#2563EB' },
+  { keywords: ['excel', 'sheet'], icon: FileSpreadsheet, color: '#059669' },
+  { keywords: ['powerpoint', 'presentation'], icon: FileImage, color: '#DC2626' },
+  { keywords: ['zip', 'rar', 'archive'], icon: FileArchive },
+  { keywords: ['json', 'javascript', 'html', 'css'], icon: FileCode, color: '#7C3AED' }
+];
+
 // Helper function to get appropriate file icon based on MIME type
 const getFileIcon = (mimeType: string, size: number = 48) => {
   const className = `w-${size/4} h-${size/4} text-neutral-400`;
   
-  if (mimeType.includes('pdf')) {
-    return <FileText className={className} style={{color: '#DC2626'}} />;
-  } else if (mimeType.includes('word') || mimeType.includes('document')) {
-    return <FileText className={className} style={{color: '#2563EB'}} />;
-  } else if (mimeType.includes('excel') || mimeType.includes('sheet')) {
-    return <FileSpreadsheet className={className} style={{color: '#059669'}} />;
-  } else if (mimeType.includes('powerpoint') || mimeType.includes('presentation')) {
-    return <FileImage className={className} style={{color: '#DC2626'}} />;
-  } else if (mimeType.includes('zip') || mimeType.includes('rar') || mimeType.includes('archive')) {
-    return <FileArchive className={className} />;
-  } else if (mimeType.includes('json') || mimeType.includes('javascript') || mimeType.includes('html') || mimeType.includes('css')) {
-    return <FileCode className={className} style={{color: '#7C3AED'}} />;
-  } else {
-    return <File className={className} />;
+  const mapping = ICON_MAPPINGS.find(m => m.keywords.some(kw => mimeType.includes(kw)));
+
+  if (mapping) {
+    const IconComponent = mapping.icon;
+    return <IconComponent className={className} style={mapping.color ? { color: mapping.color } : undefined} />;
   }
+
+  return <File className={className} />;
 };
 
 export default function Media() {
