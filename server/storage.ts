@@ -88,6 +88,7 @@ export interface IStorage {
   
   // Media operations
   getMediaAsset(id: string): Promise<MediaAsset | undefined>;
+  getMediaAssetsByIds(ids: string[]): Promise<MediaAsset[]>;
   getMediaAssetsByOrganization(orgId: string): Promise<MediaAsset[]>;
   createMediaAsset(asset: InsertMediaAsset): Promise<MediaAsset>;
   updateMediaAsset(id: string, asset: Partial<InsertMediaAsset>): Promise<MediaAsset>;
@@ -338,6 +339,11 @@ export class DatabaseStorage implements IStorage {
   async getMediaAsset(id: string): Promise<MediaAsset | undefined> {
     const [asset] = await db.select().from(mediaAssets).where(eq(mediaAssets.id, id));
     return asset;
+  }
+
+  async getMediaAssetsByIds(ids: string[]): Promise<MediaAsset[]> {
+    if (!ids || ids.length === 0) return [];
+    return await db.select().from(mediaAssets).where(inArray(mediaAssets.id, ids));
   }
 
   async getMediaAssetsByOrganization(orgId: string): Promise<MediaAsset[]> {

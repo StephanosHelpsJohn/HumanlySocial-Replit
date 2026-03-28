@@ -392,6 +392,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Batch get media assets by IDs
+  app.get('/api/media/assets/batch', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const idsParam = req.query.ids as string;
+
+      if (!idsParam) {
+        return res.json([]);
+      }
+
+      const ids = idsParam.split(',').filter(Boolean);
+      if (ids.length === 0) {
+        return res.json([]);
+      }
+
+      // Get all media assets in one query
+      const mediaAssets = await storage.getMediaAssetsByIds(ids);
+
+      if (mediaAssets.length === 0) {
+        return res.json([]);
+      }
+
+      // Check access - a user must have access to the organization of the media asset
+      // Optimization: batch the organization checks
+      const orgIdsArray = Array.from(new Set(mediaAssets.map(asset => asset.organizationId)));
+
+      // Concurrently check if the user has access to each organization
+      const accessChecks = await Promise.all(
+        orgIdsArray.map(async (orgId) => {
+          const userOrg = await storage.getUserOrganization(userId, orgId);
+          return { orgId, hasAccess: !!userOrg };
+        })
+      );
+
+      const allowedOrgIdsArray = accessChecks.filter(check => check.hasAccess).map(check => check.orgId);
+      const allowedOrgIds = new Set(allowedOrgIdsArray);
+
+      // Filter out assets the user doesn't have access to
+      const allowedAssets = mediaAssets.filter(asset =>
+        allowedOrgIds.has(asset.organizationId)
+      );
+
+      res.json(allowedAssets);
+    } catch (error) {
+      console.error("Error fetching batched media assets:", error);
+      res.status(500).json({ message: "Failed to fetch batched media assets" });
+    }
+  });
+
   // Get individual media asset by ID
   app.get('/api/media/asset/:mediaId', isAuthenticated, async (req: any, res) => {
     try {
