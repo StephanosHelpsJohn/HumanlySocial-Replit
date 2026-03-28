@@ -23,21 +23,18 @@ function MediaPreview({ mediaAssetIds, coverPhoto }: { mediaAssetIds: (string | 
   const validIds = (mediaAssetIds || []).filter((id): id is string => !!id);
   
   const { data: mediaAssets, error } = useQuery({
-    queryKey: ['/api/media/asset', validIds],
+    queryKey: ['/api/media/assets/batch', validIds],
     queryFn: async () => {
       if (!validIds.length) return [];
-      const promises = validIds.map(async (id) => {
-        try {
-          const response = await apiRequest(`/api/media/asset/${id}`, 'GET', {});
-          const data = await response.json();
-          return data;
-        } catch (error) {
-          console.error(`Failed to fetch media asset ${id}:`, error);
-          return null;
-        }
-      });
-      const results = await Promise.all(promises);
-      return results.filter(result => result !== null);
+      try {
+        const idsQuery = validIds.join(',');
+        const response = await apiRequest(`/api/media/assets/batch?ids=${idsQuery}`, 'GET', {});
+        const data = await response.json();
+        return Array.isArray(data) ? data : [];
+      } catch (error) {
+        console.error('Failed to fetch batch media assets:', error);
+        return [];
+      }
     },
     enabled: validIds.length > 0,
   });
