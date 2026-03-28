@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { createServer, type Server } from "http";
+import { createServer } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { setupInstagramAuth } from "./instagramAuth";
@@ -13,7 +13,7 @@ import multer from "multer";
 import sharp from "sharp";
 import { z } from "zod";
 
-export async function registerRoutes(app: Express): Promise<Server> {
+export async function registerRoutes(app: Express): Promise<import('http').Server> {
   // Auth middleware
   await setupAuth(app);
   
