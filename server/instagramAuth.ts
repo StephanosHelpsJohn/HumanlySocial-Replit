@@ -1,5 +1,19 @@
 import passport from 'passport';
-import type { Express } from 'express';
+import type { Express, Request } from 'express';
+
+declare global {
+  namespace Express {
+    interface User {
+      claims?: {
+        sub?: string;
+        email?: string;
+      };
+      instagramAccount?: {
+        username: string;
+      };
+    }
+  }
+}
 import { storage } from './storage';
 
 // Since passport-instagram doesn't have ES6 exports, we'll use a dynamic import
@@ -25,8 +39,8 @@ export async function setupInstagramAuth(app: Express) {
     console.warn('Instagram OAuth not configured - missing INSTAGRAM_CLIENT_ID or INSTAGRAM_CLIENT_SECRET');
     
     // Add fallback route when Instagram OAuth is not configured
-    app.get('/api/auth/instagram', (req: any, res) => {
-      const organizationId = req.query.organizationId;
+    app.get('/api/auth/instagram', (req: Request, res) => {
+      const organizationId = req.query.organizationId as string | undefined;
       if (!organizationId) {
         return res.status(400).json({ error: 'Organization ID required' });
       }
@@ -55,10 +69,16 @@ export async function setupInstagramAuth(app: Express) {
     scope: ['user_profile', 'user_media'],
     passReqToCallback: true
   },
-  async (req: any, accessToken: string, refreshToken: string, profile: InstagramProfile, done: any) => {
+  async (
+    req: Request,
+    accessToken: string,
+    refreshToken: string,
+    profile: InstagramProfile,
+    done: (error: any, user?: any) => void
+  ) => {
     try {
       // Get the organization ID from the session state
-      const state = JSON.parse(req.query.state || '{}');
+      const state = JSON.parse((req.query.state as string) || '{}');
       const organizationId = state.organizationId;
       const userId = req.user?.claims?.sub;
 
@@ -105,9 +125,9 @@ export async function setupInstagramAuth(app: Express) {
   }));
 
   // Instagram OAuth routes
-  app.get('/api/auth/instagram', (req: any, res, next) => {
+  app.get('/api/auth/instagram', (req: Request, res, next) => {
     // Store organization ID in state parameter
-    const organizationId = req.query.organizationId;
+    const organizationId = req.query.organizationId as string | undefined;
     if (!organizationId) {
       return res.status(400).json({ error: 'Organization ID required' });
     }
@@ -121,7 +141,7 @@ export async function setupInstagramAuth(app: Express) {
 
   app.get('/api/auth/instagram/callback',
     passport.authenticate('instagram', { session: false }),
-    async (req: any, res) => {
+    async (req: Request, res) => {
       try {
         if (req.user?.instagramAccount) {
           // Redirect to success page with account info
@@ -137,7 +157,7 @@ export async function setupInstagramAuth(app: Express) {
   );
 
   // Disconnect Instagram account
-  app.delete('/api/auth/instagram/:accountId', async (req: any, res) => {
+  app.delete('/api/auth/instagram/:accountId', async (req: Request, res) => {
     try {
       const userId = req.user?.claims?.sub;
       const { accountId } = req.params;
