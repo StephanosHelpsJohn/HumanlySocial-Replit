@@ -145,7 +145,9 @@ export class DatabaseStorage implements IStorage {
 
   // Organization operations
   async getOrganization(id: string): Promise<Organization | undefined> {
-    const [org] = await db.select().from(organizations).where(eq(organizations.id, id));
+    const org = await db.query.organizations.findFirst({
+      where: eq(organizations.id, id),
+    });
     return org;
   }
 

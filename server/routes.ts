@@ -129,8 +129,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json(organization);
     } catch (error) {
-      console.error("Error fetching organization:", error);
-      res.status(500).json({ message: "Failed to fetch organization" });
+      console.error('Error fetching organization:', error);
+      res.status(500).json({ error: 'Failed to fetch organization' });
     }
   });
 
