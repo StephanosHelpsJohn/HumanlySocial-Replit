@@ -12,7 +12,7 @@ export interface InstagramProfile {
   photos: Array<{ value: string }>;
   provider: string;
   _raw: string;
-  _json: any;
+  _json: Record<string, unknown>;
 }
 
 export async function setupInstagramAuth(app: Express) {
