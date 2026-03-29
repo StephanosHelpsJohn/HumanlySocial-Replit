@@ -1,6 +1,9 @@
 import passport from 'passport';
 import type { Express } from 'express';
 import { storage } from './storage';
+import { db } from './db';
+import { instagramAccounts } from '@shared/schema';
+import { eq } from 'drizzle-orm';
 
 // Since passport-instagram doesn't have ES6 exports, we'll use a dynamic import
 let InstagramStrategy: any;
@@ -157,8 +160,9 @@ export async function setupInstagramAuth(app: Express) {
         return res.status(403).json({ error: 'Access denied' });
       }
 
-      // Deactivate the account
-      await storage.updateInstagramAccount(accountId, { isActive: false });
+      // Delete the account
+      await db.delete(instagramAccounts)
+        .where(eq(instagramAccounts.id, parseInt(accountId) as any));
 
       res.json({ success: true });
     } catch (error) {
