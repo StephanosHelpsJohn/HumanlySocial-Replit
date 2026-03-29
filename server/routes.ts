@@ -184,44 +184,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Manual metrics entry endpoint
-  app.post('/api/analytics/:orgId/manual-entry', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const { orgId } = req.params;
-      const { followers, following, posts, impressions, reach, engagement, engagementRate } = req.body;
-
-      // Check access
-      const userOrg = await storage.getUserOrganization(userId, orgId);
-      if (!userOrg) {
-        return res.status(403).json({ message: "Access denied" });
-      }
-
-      // Create manual metrics entry
-      const metricsData = {
-        organizationId: orgId,
-        instagramAccountId: null, // Manual entry, no specific Instagram account
-        date: new Date(),
-        followers: parseInt(followers) || 0,
-        following: parseInt(following) || 0,
-        posts: parseInt(posts) || 0,
-        impressions: parseInt(impressions) || 0,
-        reach: parseInt(reach) || 0,
-        engagement: parseInt(engagement) || 0,
-        engagementRate: (parseFloat(engagementRate) || 0).toString(),
-        metadata: {
-          source: 'manual_entry',
-          enteredBy: userId,
-          enteredAt: new Date().toISOString()
-        }
-      };
-
-      const metrics = await storage.createAnalyticsMetric(metricsData);
-      res.json(metrics);
-    } catch (error) {
-      console.error("Error creating manual metrics:", error);
-      res.status(500).json({ message: "Failed to save manual metrics" });
-    }
-  });
+  app.post('/api/analytics/:orgId/manual-entry', isAuthenticated, handleManualMetricsEntry);
 
   app.post('/api/analytics/:orgId/metrics', isAuthenticated, async (req: any, res) => {
     try {
@@ -1327,6 +1290,45 @@ ${formData.budget || 'Recommended: $500-1000/month split between tools ($200), c
   });
 
   return httpServer;
+}
+
+export async function handleManualMetricsEntry(req: any, res: any) {
+  try {
+    const userId = req.user.claims.sub;
+    const { orgId } = req.params;
+    const { followers, following, posts, impressions, reach, engagement, engagementRate } = req.body;
+
+    // Check access
+    const userOrg = await storage.getUserOrganization(userId, orgId);
+    if (!userOrg) {
+      return res.status(403).json({ message: "Access denied" });
+    }
+
+    // Create manual metrics entry
+    const metricsData = {
+      organizationId: orgId,
+      instagramAccountId: null, // Manual entry, no specific Instagram account
+      date: new Date(),
+      followers: parseInt(followers) || 0,
+      following: parseInt(following) || 0,
+      posts: parseInt(posts) || 0,
+      impressions: parseInt(impressions) || 0,
+      reach: parseInt(reach) || 0,
+      engagement: parseInt(engagement) || 0,
+      engagementRate: (parseFloat(engagementRate) || 0).toString(),
+      metadata: {
+        source: 'manual_entry',
+        enteredBy: userId,
+        enteredAt: new Date().toISOString()
+      }
+    };
+
+    const metrics = await storage.createAnalyticsMetric(metricsData as any);
+    res.status(201).json(metrics);
+  } catch (error) {
+    console.error("Error creating manual metrics:", error);
+    res.status(500).json({ error: "Failed to add metrics" });
+  }
 }
 
 // Generate realistic demo Instagram analytics data
