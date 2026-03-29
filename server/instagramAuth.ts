@@ -48,61 +48,66 @@ export async function setupInstagramAuth(app: Express) {
   }
 
   // Configure Instagram strategy
-  passport.use(new InstagramStrategy({
-    clientID,
-    clientSecret,
-    callbackURL,
-    scope: ['user_profile', 'user_media'],
-    passReqToCallback: true
-  },
-  async (req: any, accessToken: string, refreshToken: string, profile: InstagramProfile, done: any) => {
-    try {
-      // Get the organization ID from the session state
-      const state = JSON.parse(req.query.state || '{}');
-      const organizationId = state.organizationId;
-      const userId = req.user?.claims?.sub;
+  try {
+    passport.use(new InstagramStrategy({
+      clientID,
+      clientSecret,
+      callbackURL,
+      scope: ['user_profile', 'user_media'],
+      passReqToCallback: true
+    },
+    async (req: any, accessToken: string, refreshToken: string, profile: InstagramProfile, done: any) => {
+      try {
+        // Get the organization ID from the session state
+        const state = JSON.parse(req.query.state || '{}');
+        const organizationId = state.organizationId;
+        const userId = req.user?.claims?.sub;
 
-      if (!organizationId || !userId) {
-        return done(new Error('Invalid authentication state'));
+        if (!organizationId || !userId) {
+          return done(new Error('Invalid authentication state'));
+        }
+
+        // Check if user has access to this organization
+        const userOrg = await storage.getUserOrganization(userId, organizationId);
+        if (!userOrg) {
+          return done(new Error('Access denied to organization'));
+        }
+
+        // Create or update Instagram account
+        const existingAccounts = await storage.getInstagramAccountsByOrganization(organizationId);
+        const existingAccount = existingAccounts.find(acc => acc.igUserId === profile.id);
+
+        let instagramAccount;
+        if (existingAccount) {
+          // Update existing account
+          instagramAccount = await storage.updateInstagramAccount(existingAccount.id, {
+            accessToken,
+            username: profile.username,
+            isActive: true,
+            tokenExpiresAt: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000) // 60 days from now
+          });
+        } else {
+          // Create new account
+          instagramAccount = await storage.createInstagramAccount({
+            organizationId,
+            igUserId: profile.id,
+            username: profile.username,
+            accessToken,
+            tokenExpiresAt: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000), // 60 days from now
+            isActive: true
+          });
+        }
+
+        return done(null, { instagramAccount, profile });
+      } catch (error) {
+        console.error('Instagram OAuth error:', error);
+        return done(error);
       }
-
-      // Check if user has access to this organization
-      const userOrg = await storage.getUserOrganization(userId, organizationId);
-      if (!userOrg) {
-        return done(new Error('Access denied to organization'));
-      }
-
-      // Create or update Instagram account
-      const existingAccounts = await storage.getInstagramAccountsByOrganization(organizationId);
-      const existingAccount = existingAccounts.find(acc => acc.igUserId === profile.id);
-
-      let instagramAccount;
-      if (existingAccount) {
-        // Update existing account
-        instagramAccount = await storage.updateInstagramAccount(existingAccount.id, {
-          accessToken,
-          username: profile.username,
-          isActive: true,
-          tokenExpiresAt: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000) // 60 days from now
-        });
-      } else {
-        // Create new account
-        instagramAccount = await storage.createInstagramAccount({
-          organizationId,
-          igUserId: profile.id,
-          username: profile.username,
-          accessToken,
-          tokenExpiresAt: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000), // 60 days from now
-          isActive: true
-        });
-      }
-
-      return done(null, { instagramAccount, profile });
-    } catch (error) {
-      console.error('Instagram OAuth error:', error);
-      return done(error);
-    }
-  }));
+    }));
+  } catch (error) {
+    console.warn('Failed to initialize Instagram Auth strategy:', error);
+    console.warn('Instagram features will be disabled.');
+  }
 
   // Instagram OAuth routes
   app.get('/api/auth/instagram', (req: any, res, next) => {
