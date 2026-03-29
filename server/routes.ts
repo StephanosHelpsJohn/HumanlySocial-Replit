@@ -216,7 +216,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const metrics = await storage.createAnalyticsMetric(metricsData);
-      res.json(metrics);
+      res.status(201).json(metrics);
     } catch (error) {
       console.error("Error creating manual metrics:", error);
       res.status(500).json({ message: "Failed to save manual metrics" });
