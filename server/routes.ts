@@ -13,6 +13,25 @@ import multer from "multer";
 import sharp from "sharp";
 import { z } from "zod";
 
+export const getChatsHandler = async (req: any, res: any) => {
+  try {
+    const userId = req.user.claims.sub;
+    const { orgId } = req.params;
+
+    // Check access
+    const userOrg = await storage.getUserOrganization(userId, orgId);
+    if (!userOrg) {
+      return res.status(403).json({ message: "Access denied" });
+    }
+
+    const chats = await storage.getUserChats(userId, orgId);
+    res.json(chats);
+  } catch (error) {
+    console.error("Error fetching chats:", error);
+    res.status(500).json({ message: "Failed to fetch chats" });
+  }
+};
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
@@ -304,24 +323,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Chat routes
-  app.get('/api/chats/:orgId', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const { orgId } = req.params;
-
-      // Check access
-      const userOrg = await storage.getUserOrganization(userId, orgId);
-      if (!userOrg) {
-        return res.status(403).json({ message: "Access denied" });
-      }
-
-      const chats = await storage.getUserChats(userId, orgId);
-      res.json(chats);
-    } catch (error) {
-      console.error("Error fetching chats:", error);
-      res.status(500).json({ message: "Failed to fetch chats" });
-    }
-  });
+  app.get('/api/chats/:orgId', isAuthenticated, getChatsHandler);
 
   app.get('/api/chats/:chatId/messages', isAuthenticated, async (req: any, res) => {
     try {
