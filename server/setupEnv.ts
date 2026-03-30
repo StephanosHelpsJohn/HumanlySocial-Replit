@@ -1,0 +1,9 @@
+process.env.DATABASE_URL = "postgres://postgres:postgres@localhost:5432/postgres";
+process.env.INSTAGRAM_CLIENT_ID = "test-client-id";
+process.env.INSTAGRAM_CLIENT_SECRET = "test-client-secret";
+process.env.REPLIT_OIDC_CLIENT_ID = "test-replit-client-id";
+process.env.REPLIT_DOMAINS = "test.repl.co";
+process.env.REPLIT_OIDC_CLIENT_ID = "test-replit-client-id";
+process.env.REPLIT_OIDC_CLIENT_ID = "test-client-id";
+process.env.REPL_ID = "test-repl-id";
+process.env.SESSION_SECRET = "test-session-secret";
