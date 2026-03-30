@@ -66,6 +66,36 @@ export class InstagramApiService {
   private static readonly BASE_URL = 'https://graph.instagram.com';
   
   /**
+   * Get user profile details
+   */
+  static async getUserProfile(accessToken: string): Promise<{
+    name: string;
+    profilePictureUrl: string;
+    followersCount: number;
+    followsCount: number;
+  }> {
+    try {
+      const response = await axios.get(`${this.BASE_URL}/me`, {
+        params: {
+          fields: 'name,profile_picture_url,followers_count,follows_count',
+          access_token: accessToken
+        }
+      });
+
+      const data = response.data;
+      return {
+        name: data.name,
+        profilePictureUrl: data.profile_picture_url,
+        followersCount: data.followers_count,
+        followsCount: data.follows_count
+      };
+    } catch (error) {
+      console.error('Error fetching Instagram profile:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Get user information for an Instagram account
    */
   static async getUserInfo(accessToken: string): Promise<InstagramUserInfo> {
