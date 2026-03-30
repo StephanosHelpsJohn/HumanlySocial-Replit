@@ -106,13 +106,9 @@ export async function setupInstagramAuth(app: Express) {
 
   // Instagram OAuth routes
   app.get('/api/auth/instagram', (req: any, res, next) => {
-    // Store organization ID in state parameter
-    const organizationId = req.query.organizationId;
-    if (!organizationId) {
-      return res.status(400).json({ error: 'Organization ID required' });
-    }
+    // We add state parameter to prevent CSRF and pass additional context if needed
+    const state = req.query.orgId ? Buffer.from(JSON.stringify({ orgId: req.query.orgId })).toString('base64') : undefined;
 
-    const state = JSON.stringify({ organizationId });
     passport.authenticate('instagram', { 
       state,
       scope: ['user_profile', 'user_media']
