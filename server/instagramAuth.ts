@@ -26,13 +26,18 @@ export async function setupInstagramAuth(app: Express) {
     
     // Add fallback route when Instagram OAuth is not configured
     app.get('/api/auth/instagram', (req: any, res) => {
-      const organizationId = req.query.organizationId;
-      if (!organizationId) {
-        return res.status(400).json({ error: 'Organization ID required' });
+      try {
+        const organizationId = req.query.organizationId;
+        if (!organizationId) {
+          return res.status(400).json({ error: 'Organization ID required' });
+        }
+
+        // Redirect to Instagram management page with setup message
+        res.redirect(`/instagram?setup=required&orgId=${organizationId}`);
+      } catch (error) {
+        console.error('Error setting up local Instagram test route:', error);
+        res.status(500).json({ error: 'Internal server error' });
       }
-      
-      // Redirect to Instagram management page with setup message
-      res.redirect(`/instagram?setup=required&orgId=${organizationId}`);
     });
     
     return;
@@ -106,17 +111,22 @@ export async function setupInstagramAuth(app: Express) {
 
   // Instagram OAuth routes
   app.get('/api/auth/instagram', (req: any, res, next) => {
-    // Store organization ID in state parameter
-    const organizationId = req.query.organizationId;
-    if (!organizationId) {
-      return res.status(400).json({ error: 'Organization ID required' });
-    }
+    try {
+      // Store organization ID in state parameter
+      const organizationId = req.query.organizationId;
+      if (!organizationId) {
+        return res.status(400).json({ error: 'Organization ID required' });
+      }
 
-    const state = JSON.stringify({ organizationId });
-    passport.authenticate('instagram', { 
-      state,
-      scope: ['user_profile', 'user_media']
-    })(req, res, next);
+      const state = JSON.stringify({ organizationId });
+      passport.authenticate('instagram', {
+        state,
+        scope: ['user_profile', 'user_media']
+      })(req, res, next);
+    } catch (error) {
+      console.error('Error in Instagram OAuth route:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
   });
 
   app.get('/api/auth/instagram/callback',
