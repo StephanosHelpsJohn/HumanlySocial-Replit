@@ -22,7 +22,7 @@ const getOidcConfig = memoize(
   { maxAge: 3600 * 1000 }
 );
 
-export function getSession() {
+export function getExpressSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
   const pgStore = connectPg(session);
   const sessionStore = new pgStore({
@@ -42,6 +42,27 @@ export function getSession() {
       maxAge: sessionTtl,
     },
   });
+}
+
+export interface ReplitUser {
+  username: string;
+  roles: string[];
+}
+
+export function getSession(req: import("express").Request): ReplitUser | null {
+  const username = req.headers['x-replit-user-name'];
+  if (!username) return null;
+
+  const rolesHeader = req.headers['x-replit-user-teams'];
+  let roles: string[] = [];
+  if (typeof rolesHeader === 'string') {
+    roles = rolesHeader.split(',').filter(Boolean);
+  }
+
+  return {
+    username: username as string,
+    roles,
+  };
 }
 
 function updateUserSession(
@@ -68,7 +89,7 @@ async function upsertUser(
 
 export async function setupAuth(app: Express) {
   app.set("trust proxy", 1);
-  app.use(getSession());
+  app.use(getExpressSession());
   app.use(passport.initialize());
   app.use(passport.session());
 
