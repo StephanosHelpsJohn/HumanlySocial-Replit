@@ -97,27 +97,29 @@ export async function seedDummyData() {
 
     // Create analytics metrics for the past 30 days
     const today = new Date();
+    const secureRandom = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+
     for (let i = 0; i < 30; i++) {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
       
       const baseFollowers = 24000;
-      const variation = Math.floor(Math.random() * 200) - 100;
+      const variation = Math.floor(secureRandom() * 200) - 100;
       
       await storage.createAnalyticsMetric({
         organizationId: org.id,
         date,
         followers: baseFollowers + variation + (i * 10),
-        following: 1200 + Math.floor(Math.random() * 50),
+        following: 1200 + Math.floor(secureRandom() * 50),
         posts: 120 + Math.floor(i / 5),
-        impressions: 45000 + Math.floor(Math.random() * 15000),
-        reach: 35000 + Math.floor(Math.random() * 10000),
-        engagement: 1800 + Math.floor(Math.random() * 500),
-        engagementRate: (3.5 + Math.random() * 1.5).toFixed(2),
+        impressions: 45000 + Math.floor(secureRandom() * 15000),
+        reach: 35000 + Math.floor(secureRandom() * 10000),
+        engagement: 1800 + Math.floor(secureRandom() * 500),
+        engagementRate: (3.5 + secureRandom() * 1.5).toFixed(2),
         metadata: {
           topHashtags: ["#sustainability", "#ecofriendly", "#fashion"],
           bestPostTime: "3:00 PM",
-          audienceGrowth: Math.random() > 0.5 ? "positive" : "stable"
+          audienceGrowth: secureRandom() > 0.5 ? "positive" : "stable"
         }
       });
     }
