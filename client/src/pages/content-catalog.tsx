@@ -77,7 +77,6 @@ function MediaPreview({ mediaAssetIds, coverPhoto }: { mediaAssetIds: (string | 
   }
 
   const firstAsset = mediaAssets[0];
-  console.log('MediaPreview firstAsset:', firstAsset);
   
   if (!firstAsset || !firstAsset.mimeType) {
     return (
