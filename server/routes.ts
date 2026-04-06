@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { posix } from "path";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { setupInstagramAuth } from "./instagramAuth";
@@ -420,9 +421,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Object storage routes for protected files
   app.get("/objects/:objectPath(*)", isAuthenticated, async (req: any, res) => {
     const userId = req.user?.claims?.sub;
+
+    // Decode and normalize the path to prevent directory traversal attacks
+    let normalizedPath: string;
+    try {
+      normalizedPath = posix.normalize(decodeURIComponent(req.path));
+    } catch (e) {
+      return res.sendStatus(400);
+    }
+
+    if (!normalizedPath.startsWith("/objects/")) {
+      return res.sendStatus(400);
+    }
+
     const objectStorageService = new ObjectStorageService();
     try {
-      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      const objectFile = await objectStorageService.getObjectEntityFile(normalizedPath);
       const canAccess = await objectStorageService.canAccessObjectEntity({
         objectFile,
         userId: userId,
