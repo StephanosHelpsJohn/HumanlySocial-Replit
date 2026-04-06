@@ -65,6 +65,25 @@ export interface InstagramAccountInsights {
 export class InstagramApiService {
   private static readonly BASE_URL = 'https://graph.instagram.com';
   
+  baseUrl: string;
+  accessToken: string;
+
+  constructor(accessToken?: string, baseUrl: string = 'https://graph.instagram.com') {
+    this.accessToken = accessToken || '';
+    this.baseUrl = baseUrl;
+  }
+
+  async getProfile() {
+    try {
+      const response = await fetch(`${this.baseUrl}/me?fields=id,username,account_type,media_count&access_token=${this.accessToken}`);
+      if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching Instagram profile:', error);
+      throw error;
+    }
+  }
+
   /**
    * Get user information for an Instagram account
    */
