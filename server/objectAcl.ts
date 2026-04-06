@@ -12,7 +12,12 @@ const ACL_POLICY_METADATA_KEY = "custom:aclPolicy";
 // - GROUP_MEMBER: the users who are members of a specific group;
 // - SUBSCRIBER: the users who are subscribers of a specific service / content
 //   creator.
-export enum ObjectAccessGroupType {}
+import { storage } from "./storage.ts";
+
+export enum ObjectAccessGroupType {
+  ORGANIZATION = "ORGANIZATION",
+  SUPERADMIN = "SUPERADMIN",
+}
 
 // The logic user group that can access the object.
 export interface ObjectAccessGroup {
@@ -82,21 +87,36 @@ abstract class BaseObjectAccessGroup implements ObjectAccessGroup {
   public abstract hasMember(userId: string): Promise<boolean>;
 }
 
+class OrganizationAccessGroup extends BaseObjectAccessGroup {
+  constructor(id: string) {
+    super(ObjectAccessGroupType.ORGANIZATION, id);
+  }
+
+  public async hasMember(userId: string): Promise<boolean> {
+    const userOrg = await storage.getUserOrganization(userId, this.id);
+    return !!userOrg;
+  }
+}
+
+class SuperadminAccessGroup extends BaseObjectAccessGroup {
+  constructor(id: string) {
+    super(ObjectAccessGroupType.SUPERADMIN, id);
+  }
+
+  public async hasMember(userId: string): Promise<boolean> {
+    const user = await storage.getUser(userId);
+    return user?.isSuperAdmin || false;
+  }
+}
+
 function createObjectAccessGroup(
   group: ObjectAccessGroup,
 ): BaseObjectAccessGroup {
   switch (group.type) {
-    // Implement the case for each type of access group to instantiate.
-    //
-    // For example:
-    // case "USER_LIST":
-    //   return new UserListAccessGroup(group.id);
-    // case "EMAIL_DOMAIN":
-    //   return new EmailDomainAccessGroup(group.id);
-    // case "GROUP_MEMBER":
-    //   return new GroupMemberAccessGroup(group.id);
-    // case "SUBSCRIBER":
-    //   return new SubscriberAccessGroup(group.id);
+    case ObjectAccessGroupType.ORGANIZATION:
+      return new OrganizationAccessGroup(group.id);
+    case ObjectAccessGroupType.SUPERADMIN:
+      return new SuperadminAccessGroup(group.id);
     default:
       throw new Error(`Unknown access group type: ${group.type}`);
   }
