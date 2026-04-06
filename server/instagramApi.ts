@@ -221,23 +221,31 @@ export class InstagramApiService {
       let reelPlays = 0;
       let videoWatchTime = 0;
 
-      for (const mediaItem of media) {
+      const insightPromises = media.map(async (mediaItem) => {
         try {
           const insights = await this.getMediaInsights(mediaItem.id, accessToken, mediaItem.media_type);
-          totalImpressions += insights.impressions || 0;
-          totalReach += insights.reach || 0;
-          totalEngagement += insights.engagement || 0;
-          totalLikes += insights.likes || mediaItem.like_count || 0;
-          totalComments += insights.comments || mediaItem.comments_count || 0;
-          totalSaves += insights.saves || 0;
-          totalShares += insights.shares || 0;
-
-          if (mediaItem.media_type === 'VIDEO') {
-            reelPlays += insights.reel_plays || 0;
-            videoWatchTime += insights.reel_watch_time || 0;
-          }
+          return { mediaItem, insights };
         } catch (insightError) {
           console.warn(`Could not fetch insights for media ${mediaItem.id}`);
+          return { mediaItem, insights: null };
+        }
+      });
+
+      const insightsResults = await Promise.all(insightPromises);
+
+      for (const { mediaItem, insights } of insightsResults) {
+        if (!insights) continue;
+        totalImpressions += insights.impressions || 0;
+        totalReach += insights.reach || 0;
+        totalEngagement += insights.engagement || 0;
+        totalLikes += insights.likes || mediaItem.like_count || 0;
+        totalComments += insights.comments || mediaItem.comments_count || 0;
+        totalSaves += insights.saves || 0;
+        totalShares += insights.shares || 0;
+
+        if (mediaItem.media_type === 'VIDEO') {
+          reelPlays += insights.reel_plays || 0;
+          videoWatchTime += insights.reel_watch_time || 0;
         }
       }
 
