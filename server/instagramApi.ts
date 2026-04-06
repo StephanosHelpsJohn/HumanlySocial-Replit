@@ -393,57 +393,58 @@ export class InstagramApiService {
     try {
       const accounts = await storage.getInstagramAccountsByOrganization(organizationId);
       
-      for (const account of accounts) {
-        if (!account.isActive || !account.accessToken) continue;
-        
-        try {
-          // Validate token first
-          const isValid = await this.validateAccessToken(account.accessToken);
-          if (!isValid) {
-            await storage.updateInstagramAccount(account.id, { isActive: false });
-            continue;
-          }
-
-          // Get comprehensive analytics
-          const analytics = await this.getComprehensiveAnalytics(account.accessToken);
+      await Promise.allSettled(
+        accounts.map(async (account) => {
+          if (!account.isActive || !account.accessToken) return;
           
-          // Update account info
-          await storage.updateInstagramAccount(account.id, {
-            username: analytics.username || account.username
-          });
-          
-          // Create comprehensive analytics metrics
-          await storage.createAnalyticsMetric({
-            organizationId,
-            instagramAccountId: account.id,
-            date: new Date(),
-            followers: analytics.followers,
-            following: analytics.following,
-            posts: analytics.posts,
-            impressions: analytics.totalImpressions,
-            reach: analytics.totalReach,
-            engagement: analytics.totalEngagement,
-            engagementRate: analytics.engagementRate.toString(),
-            metadata: {
-              profileVisits: analytics.profileVisits,
-              websiteClicks: analytics.websiteClicks,
-              storyViews: analytics.storyViews,
-              storyCompletionRate: analytics.storyCompletionRate,
-              reelPlays: analytics.reelPlays,
-              videoWatchTime: analytics.videoWatchTime,
-              followerGrowthRate: analytics.followerGrowthRate,
-              averageImpressions: analytics.averageImpressions,
-              averageEngagement: analytics.averageEngagement,
-              topPerformingPosts: analytics.topPerformingPosts,
-              lastSyncTime: analytics.lastSyncTime
+          try {
+            // Validate token first
+            const isValid = await this.validateAccessToken(account.accessToken);
+            if (!isValid) {
+              await storage.updateInstagramAccount(account.id, { isActive: false });
+              return;
             }
-          });
-          
-        } catch (error) {
-          console.error(`Error syncing account ${account.username}:`, error);
-          // Continue with other accounts
-        }
-      }
+
+            // Get comprehensive analytics
+            const analytics = await this.getComprehensiveAnalytics(account.accessToken);
+
+            // Update account info
+            await storage.updateInstagramAccount(account.id, {
+              username: analytics.username || account.username
+            });
+
+            // Create comprehensive analytics metrics
+            await storage.createAnalyticsMetric({
+              organizationId,
+              instagramAccountId: account.id,
+              date: new Date(),
+              followers: analytics.followers,
+              following: analytics.following,
+              posts: analytics.posts,
+              impressions: analytics.totalImpressions,
+              reach: analytics.totalReach,
+              engagement: analytics.totalEngagement,
+              engagementRate: analytics.engagementRate.toString(),
+              metadata: {
+                profileVisits: analytics.profileVisits,
+                websiteClicks: analytics.websiteClicks,
+                storyViews: analytics.storyViews,
+                storyCompletionRate: analytics.storyCompletionRate,
+                reelPlays: analytics.reelPlays,
+                videoWatchTime: analytics.videoWatchTime,
+                followerGrowthRate: analytics.followerGrowthRate,
+                averageImpressions: analytics.averageImpressions,
+                averageEngagement: analytics.averageEngagement,
+                topPerformingPosts: analytics.topPerformingPosts,
+                lastSyncTime: analytics.lastSyncTime
+              }
+            });
+
+          } catch (error) {
+            console.error(`Error syncing account ${account.username}:`, error);
+          }
+        })
+      );
     } catch (error) {
       console.error('Error syncing Instagram accounts:', error);
       throw error;
