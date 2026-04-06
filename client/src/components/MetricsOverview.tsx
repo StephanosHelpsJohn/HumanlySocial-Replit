@@ -199,20 +199,7 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
   };
 
   // Generate sample trend data based on period
-  const generateTrendData = (baseValue: number, trend: 'up' | 'down' | 'stable', period: TimePeriod) => {
-    let dataPoints = 7;
-    
-    if (period === '1w') {
-      dataPoints = 7;
-    } else if (period === '1m') {
-      dataPoints = 8;
-    } else if (period === '3m') {
-      dataPoints = 3; // Exactly 3 months
-    } else if (period === 'custom' && customStartDate && customEndDate) {
-      const daysDiff = Math.ceil((customEndDate.getTime() - customStartDate.getTime()) / (1000 * 60 * 60 * 24));
-      dataPoints = Math.min(daysDiff + 1, 12); // Cap at 12 data points
-    }
-    
+  const generateTrendData = (baseValue: number, trend: 'up' | 'down' | 'stable', dataPoints: number) => {
     const data = [];
     let current = baseValue * 0.85; // Start 15% lower
     
@@ -415,9 +402,11 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
 
       {/* Metrics Grid - 2 rows, 4 columns */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {metricCards.map((metric, index) => {
-          const isSelected = selectedMetric === index;
-          return (
+        {(() => {
+          const currentLabels = generateTimeLabels(selectedPeriod);
+          return metricCards.map((metric, index) => {
+            const isSelected = selectedMetric === index;
+            return (
             <Card 
               key={index} 
               className={`bg-white shadow-sm border hover:shadow-md transition-all cursor-pointer ${
@@ -460,8 +449,8 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
 
                 {/* Robust Line Chart */}
                 <RobustLineChart
-                  data={generateTrendData(metric.baseValue, metric.trend, selectedPeriod)}
-                  labels={generateTimeLabels(selectedPeriod)}
+                  data={generateTrendData(metric.baseValue, metric.trend, currentLabels.length)}
+                  labels={currentLabels}
                   color={metric.chartColor}
                   title={metric.title}
                   period={selectedPeriod}
@@ -475,40 +464,44 @@ export default function MetricsOverview({ metrics }: MetricsOverviewProps) {
                 </div>
               </CardContent>
             </Card>
-          );
-        })}
+            );
+          });
+        })()}
       </div>
 
       {/* Expanded View */}
-      {selectedMetric !== null && (
-        <Card className="bg-white shadow-lg border-2 border-blue-500 rounded-2xl">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <h3 className="text-xl font-bold text-gray-900">
-                {metricCards[selectedMetric].title} - Detailed View
-              </h3>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setSelectedMetric(null)}
-              >
-                ✕
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="h-64">
-              <RobustLineChart
-                data={generateTrendData(metricCards[selectedMetric].baseValue, metricCards[selectedMetric].trend, selectedPeriod)}
-                labels={generateTimeLabels(selectedPeriod)}
-                color={metricCards[selectedMetric].chartColor}
-                title={metricCards[selectedMetric].title}
-                period={selectedPeriod}
-              />
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      {selectedMetric !== null && (() => {
+        const currentLabels = generateTimeLabels(selectedPeriod);
+        return (
+          <Card className="bg-white shadow-lg border-2 border-blue-500 rounded-2xl">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-bold text-gray-900">
+                  {metricCards[selectedMetric].title} - Detailed View
+                </h3>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSelectedMetric(null)}
+                >
+                  ✕
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="h-64">
+                <RobustLineChart
+                  data={generateTrendData(metricCards[selectedMetric].baseValue, metricCards[selectedMetric].trend, currentLabels.length)}
+                  labels={currentLabels}
+                  color={metricCards[selectedMetric].chartColor}
+                  title={metricCards[selectedMetric].title}
+                  period={selectedPeriod}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })()}
     </div>
   );
 }
