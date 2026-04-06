@@ -13,6 +13,16 @@ import multer from "multer";
 import sharp from "sharp";
 import { z } from "zod";
 
+export const getUsersHandler = async (req: any, res: any) => {
+  try {
+    const allUsers = await storage.getUsers();
+    res.json(allUsers);
+  } catch (error) {
+    console.error('Error fetching users:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
@@ -109,6 +119,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to create demo data" });
     }
   });
+
+  app.get('/api/users', isAuthenticated, getUsersHandler);
 
   // Organization routes
   app.get('/api/organizations/:id', isAuthenticated, async (req: any, res) => {
