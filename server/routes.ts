@@ -1,4 +1,13 @@
-import type { Express } from "express";
+import type { Express, Request } from "express";
+
+declare global {
+  namespace Express {
+    interface User {
+      claims?: any;
+      [key: string]: any;
+    }
+  }
+}
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
@@ -27,9 +36,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  app.get('/api/auth/user', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const user = await storage.getUser(userId);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
@@ -96,9 +105,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin seed data endpoint
-  app.post('/api/admin/seed-data', isAuthenticated, async (req: any, res) => {
+  app.post('/api/admin/seed-data', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const result = await seedDummyData();
       res.json({ 
         message: "Demo data created successfully",
@@ -111,9 +120,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Organization routes
-  app.get('/api/organizations/:id', isAuthenticated, async (req: any, res) => {
+  app.get('/api/organizations/:id', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { id } = req.params;
 
       // Check if user has access to this organization
@@ -135,9 +144,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Analytics routes
-  app.get('/api/analytics/:orgId/metrics', isAuthenticated, async (req: any, res) => {
+  app.get('/api/analytics/:orgId/metrics', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
       const demoMode = req.query.demo === 'true';
 
@@ -164,9 +173,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Demo analytics data endpoint
-  app.get('/api/analytics/:orgId/demo', isAuthenticated, async (req: any, res) => {
+  app.get('/api/analytics/:orgId/demo', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
 
       // Check access
@@ -184,9 +193,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Manual metrics entry endpoint
-  app.post('/api/analytics/:orgId/manual-entry', isAuthenticated, async (req: any, res) => {
+  app.post('/api/analytics/:orgId/manual-entry', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
       const { followers, following, posts, impressions, reach, engagement, engagementRate } = req.body;
 
@@ -223,9 +232,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/analytics/:orgId/metrics', isAuthenticated, async (req: any, res) => {
+  app.post('/api/analytics/:orgId/metrics', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
 
       // Check access and admin role
@@ -257,9 +266,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Creator routes
-  app.get('/api/creators/:orgId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/creators/:orgId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
       const { location, skills, minRate, maxRate } = req.query;
 
@@ -283,9 +292,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/creators/:orgId', isAuthenticated, async (req: any, res) => {
+  app.post('/api/creators/:orgId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
 
       // Check access
@@ -304,9 +313,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Chat routes
-  app.get('/api/chats/:orgId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/chats/:orgId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
 
       // Check access
@@ -323,9 +332,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/chats/:chatId/messages', isAuthenticated, async (req: any, res) => {
+  app.get('/api/chats/:chatId/messages', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { chatId } = req.params;
       const { limit = 50, offset = 0 } = req.query;
 
@@ -345,9 +354,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/chats/:chatId/messages', isAuthenticated, async (req: any, res) => {
+  app.post('/api/chats/:chatId/messages', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { chatId } = req.params;
 
       // Check if user has access to this chat
@@ -373,9 +382,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Media routes
-  app.get('/api/media/:orgId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/media/:orgId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
 
       // Check access
@@ -393,9 +402,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get individual media asset by ID
-  app.get('/api/media/asset/:mediaId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/media/asset/:mediaId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { mediaId } = req.params;
 
       // Get the media asset first
@@ -418,7 +427,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Object storage routes for protected files
-  app.get("/objects/:objectPath(*)", isAuthenticated, async (req: any, res) => {
+  app.get("/objects/:objectPath(*)", isAuthenticated, async (req: Request, res) => {
     const userId = req.user?.claims?.sub;
     const objectStorageService = new ObjectStorageService();
     try {
@@ -447,7 +456,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ uploadURL });
   });
 
-  app.put("/api/media", isAuthenticated, async (req: any, res) => {
+  app.put("/api/media", isAuthenticated, async (req: Request, res) => {
     if (!req.body.mediaURL || !req.body.organizationId) {
       return res.status(400).json({ error: "mediaURL and organizationId are required" });
     }
@@ -495,9 +504,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/media/:mediaId', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/media/:mediaId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { mediaId } = req.params;
 
       // Get the media asset to check permissions
@@ -523,9 +532,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Instagram posts routes
-  app.get('/api/posts/:orgId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/posts/:orgId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
 
       // Check access
@@ -542,9 +551,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/posts/:orgId', isAuthenticated, async (req: any, res) => {
+  app.post('/api/posts/:orgId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
 
       // Check access
@@ -614,9 +623,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete post route
-  app.put('/api/posts/:postId', isAuthenticated, async (req: any, res) => {
+  app.put('/api/posts/:postId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { postId } = req.params;
 
       // Get the post to check access
@@ -652,9 +661,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/posts/:postId', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/posts/:postId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { postId } = req.params;
 
       // Get the post to check access
@@ -680,9 +689,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Instagram accounts routes
-  app.get('/api/instagram-accounts/:orgId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/instagram-accounts/:orgId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
 
       // Check access
@@ -705,9 +714,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/instagram-accounts/:orgId/sync', isAuthenticated, async (req: any, res) => {
+  app.post('/api/instagram-accounts/:orgId/sync', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
 
       // Check access
@@ -726,9 +735,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/instagram-accounts/:accountId/refresh-token', isAuthenticated, async (req: any, res) => {
+  app.post('/api/instagram-accounts/:accountId/refresh-token', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { accountId } = req.params;
 
       const account = await storage.getInstagramAccount(accountId);
@@ -762,9 +771,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/instagram-accounts/:accountId/post', isAuthenticated, upload.single('image'), async (req: any, res) => {
+  app.post('/api/instagram-accounts/:accountId/post', isAuthenticated, upload.single('image'), async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { accountId } = req.params;
       const { caption } = req.body;
 
@@ -843,9 +852,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI Reports routes
-  app.get('/api/ai-reports/:orgId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/ai-reports/:orgId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
 
       // Check access
@@ -862,9 +871,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/ai-reports/:orgId/generate', isAuthenticated, async (req: any, res) => {
+  app.post('/api/ai-reports/:orgId/generate', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
       const { type } = req.body;
 
@@ -906,9 +915,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin seeding endpoint
-  app.post('/api/admin/seed-data', isAuthenticated, async (req: any, res) => {
+  app.post('/api/admin/seed-data', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       
       // Only allow seeding for development/testing
       if (process.env.NODE_ENV === 'production') {
@@ -936,7 +945,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Content Strategy Generation endpoint
-  app.post('/api/content-strategy/generate', isAuthenticated, async (req: any, res) => {
+  app.post('/api/content-strategy/generate', isAuthenticated, async (req: Request, res) => {
     try {
       const openai = new (await import('openai')).default({
         apiKey: process.env.OPENAI_API_KEY,
@@ -1025,7 +1034,7 @@ PLATFORMS & LOGISTICS:
       });
 
       const strategy = response.choices[0].message.content;
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { organizationId } = req.body;
 
       // Save strategy to database for persistence
@@ -1208,7 +1217,7 @@ ${formData.budget || 'Recommended: $500-1000/month split between tools ($200), c
 
 **Note:** This strategy has been customized based on your responses. For optimal results with real-time AI optimization, please ensure your OpenAI API access is active.`;
 
-        const userId = req.user.claims.sub;
+        const userId = req.user?.claims?.sub;
         const { organizationId } = req.body;
         
         // Save demo strategy to database as well
@@ -1237,9 +1246,9 @@ ${formData.budget || 'Recommended: $500-1000/month split between tools ($200), c
   });
 
   // Content Strategy Management endpoints
-  app.get('/api/content-strategies/:orgId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/content-strategies/:orgId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { orgId } = req.params;
 
       // Check access
@@ -1259,9 +1268,9 @@ ${formData.budget || 'Recommended: $500-1000/month split between tools ($200), c
     }
   });
 
-  app.put('/api/content-strategies/:strategyId', isAuthenticated, async (req: any, res) => {
+  app.put('/api/content-strategies/:strategyId', isAuthenticated, async (req: Request, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
       const { strategyId } = req.params;
       const { content, title } = req.body;
 
