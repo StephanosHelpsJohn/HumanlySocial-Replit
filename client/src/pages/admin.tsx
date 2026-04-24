@@ -124,7 +124,7 @@ export default function Admin() {
               <div className="space-y-4">
                 <div>
                   <Label htmlFor="create-type">Type</Label>
-                  <Select value={createType} onValueChange={(value: any) => setCreateType(value)}>
+                  <Select value={createType} onValueChange={(value: string) => setCreateType(value as "user" | "organization" | "creator")}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
