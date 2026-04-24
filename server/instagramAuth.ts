@@ -1,5 +1,6 @@
 import passport from 'passport';
 import type { Express } from 'express';
+import { z } from 'zod';
 import { storage } from './storage';
 
 // Since passport-instagram doesn't have ES6 exports, we'll use a dynamic import
@@ -30,9 +31,15 @@ export async function setupInstagramAuth(app: Express) {
       if (!organizationId) {
         return res.status(400).json({ error: 'Organization ID required' });
       }
+
+      // Validate organizationId is a valid UUID
+      const orgIdValidation = z.string().uuid().safeParse(organizationId);
+      if (!orgIdValidation.success) {
+        return res.status(400).json({ error: 'Invalid Organization ID format' });
+      }
       
       // Redirect to Instagram management page with setup message
-      res.redirect(`/instagram?setup=required&orgId=${organizationId}`);
+      res.redirect(`/instagram?setup=required&orgId=${orgIdValidation.data}`);
     });
     
     return;
@@ -112,7 +119,13 @@ export async function setupInstagramAuth(app: Express) {
       return res.status(400).json({ error: 'Organization ID required' });
     }
 
-    const state = JSON.stringify({ organizationId });
+    // Validate organizationId is a valid UUID
+    const orgIdValidation = z.string().uuid().safeParse(organizationId);
+    if (!orgIdValidation.success) {
+      return res.status(400).json({ error: 'Invalid Organization ID format' });
+    }
+
+    const state = JSON.stringify({ organizationId: orgIdValidation.data });
     passport.authenticate('instagram', { 
       state,
       scope: ['user_profile', 'user_media']
