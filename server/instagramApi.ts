@@ -393,15 +393,20 @@ export class InstagramApiService {
     try {
       const accounts = await storage.getInstagramAccountsByOrganization(organizationId);
       
-      for (const account of accounts) {
-        if (!account.isActive || !account.accessToken) continue;
+      // Process in batches of 5 to avoid exceeding database/API limits
+      const BATCH_SIZE = 5;
+      for (let i = 0; i < accounts.length; i += BATCH_SIZE) {
+        const batch = accounts.slice(i, i + BATCH_SIZE);
         
-        try {
+        await Promise.all(batch.map(async (account) => {
+          if (!account.isActive || !account.accessToken) return;
+
+          try {
           // Validate token first
           const isValid = await this.validateAccessToken(account.accessToken);
           if (!isValid) {
             await storage.updateInstagramAccount(account.id, { isActive: false });
-            continue;
+            return;
           }
 
           // Get comprehensive analytics
@@ -443,6 +448,7 @@ export class InstagramApiService {
           console.error(`Error syncing account ${account.username}:`, error);
           // Continue with other accounts
         }
+        }));
       }
     } catch (error) {
       console.error('Error syncing Instagram accounts:', error);
