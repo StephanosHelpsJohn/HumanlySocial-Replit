@@ -48,6 +48,7 @@ export interface IStorage {
   // Organization operations
   getOrganization(id: string): Promise<Organization | undefined>;
   getOrganizationBySlug(slug: string): Promise<Organization | undefined>;
+  getOrganizationsByIds(ids: string[]): Promise<Organization[]>;
   getAllOrganizations(): Promise<Organization[]>;
   createOrganization(org: InsertOrganization): Promise<Organization>;
   updateOrganization(id: string, org: Partial<InsertOrganization>): Promise<Organization>;
@@ -152,6 +153,11 @@ export class DatabaseStorage implements IStorage {
   async getOrganizationBySlug(slug: string): Promise<Organization | undefined> {
     const [org] = await db.select().from(organizations).where(eq(organizations.slug, slug));
     return org;
+  }
+
+  async getOrganizationsByIds(ids: string[]): Promise<Organization[]> {
+    if (!ids || ids.length === 0) return [];
+    return await db.select().from(organizations).where(inArray(organizations.id, ids));
   }
 
   async getAllOrganizations(): Promise<Organization[]> {
