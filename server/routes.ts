@@ -81,12 +81,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      const orgs = await Promise.all(
-        userOrgs.map(async (userOrg) => {
-          const org = await storage.getOrganization(userOrg.organizationId);
+      let orgs: any[] = [];
+      if (userOrgs.length > 0) {
+        const orgIds = userOrgs.map(uo => uo.organizationId);
+        const fetchedOrgs = await storage.getOrganizationsByIds(orgIds);
+        const orgMap = new Map(fetchedOrgs.map(org => [org.id, org]));
+
+        orgs = userOrgs.map(userOrg => {
+          const org = orgMap.get(userOrg.organizationId);
           return { ...org, role: userOrg.role };
-        })
-      );
+        });
+      }
 
       res.json({ ...user, organizations: orgs });
     } catch (error) {
