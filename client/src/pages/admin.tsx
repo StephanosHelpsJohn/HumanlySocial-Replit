@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { type UserOrganization } from "@shared/schema";
 
 export default function Admin() {
   const { user } = useAuth();
@@ -278,7 +279,7 @@ export default function Admin() {
             <CardContent>
               <div className="space-y-3">
                 {orgUsers && orgUsers.length > 0 ? (
-                  orgUsers.map((orgUser: any, index: number) => (
+                  orgUsers.map((orgUser: UserOrganization, index: number) => (
                     <div key={index} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg" data-testid={`user-item-${index}`}>
                       <div className="flex items-center space-x-3">
                         <div className="w-10 h-10 bg-hs-primary/20 rounded-full flex items-center justify-center">
