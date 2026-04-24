@@ -40,6 +40,10 @@ export interface InstagramInsights {
   explore_impressions?: number;
   follower_growth_rate?: number;
   conversion_rate?: number;
+  total_interactions?: number;
+  video_views?: number;
+  ig_reels_avg_watch_time?: number;
+  ig_reels_video_view_total_time?: number;
 }
 
 export interface InstagramAccountInsights {
@@ -173,7 +177,7 @@ export class InstagramApiService {
       
       // Add video-specific metrics for reels/videos
       if (mediaType === 'VIDEO') {
-        metrics += ',plays,video_views,total_interactions';
+        metrics += ',plays,video_views,total_interactions,ig_reels_avg_watch_time,ig_reels_video_view_total_time';
       }
 
       const response = await axios.get(`${this.BASE_URL}/${mediaId}/insights`, {
@@ -187,7 +191,7 @@ export class InstagramApiService {
       response.data.data?.forEach((item: any) => {
         if (item.name === 'plays') {
           insights.reel_plays = item.values[0]?.value || 0;
-        } else if (item.name === 'video_views') {
+        } else if (item.name === 'ig_reels_video_view_total_time') {
           insights.reel_watch_time = item.values[0]?.value || 0;
         } else {
           insights[item.name as keyof InstagramInsights] = item.values[0]?.value || 0;
