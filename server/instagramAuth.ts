@@ -125,7 +125,7 @@ export async function setupInstagramAuth(app: Express) {
       try {
         if (req.user?.instagramAccount) {
           // Redirect to success page with account info
-          res.redirect(`/instagram-connected?success=true&username=${req.user.instagramAccount.username}`);
+          res.redirect(`/instagram-connected?success=true&username=${encodeURIComponent(req.user.instagramAccount.username)}`);
         } else {
           res.redirect('/instagram-connected?error=failed');
         }
