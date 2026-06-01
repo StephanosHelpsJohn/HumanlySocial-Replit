@@ -34,6 +34,10 @@ export async function setupInstagramAuth(app: Express) {
       // Redirect to Instagram management page with setup message
       res.redirect(`/instagram?setup=required&orgId=${organizationId}`);
     });
+
+    app.get('/api/auth/instagram/callback', (req: any, res) => {
+      res.redirect('/instagram?setup=required');
+    });
     
     return;
   }
