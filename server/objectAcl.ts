@@ -165,16 +165,30 @@ export async function canAccessObject({
     return true;
   }
 
-  // Go through the ACL rules to check if the user has the required permission.
-  for (const rule of aclPolicy.aclRules || []) {
-    const accessGroup = createObjectAccessGroup(rule.group);
-    if (
-      (await accessGroup.hasMember(userId)) &&
-      isPermissionAllowed(requestedPermission, rule.permission)
-    ) {
-      return true;
-    }
+  // Filter rules synchronously based on requested permission.
+  const validRules = (aclPolicy.aclRules || []).filter((rule) =>
+    isPermissionAllowed(requestedPermission, rule.permission),
+  );
+
+  if (validRules.length === 0) {
+    return false;
   }
 
-  return false;
+  // Go through the ACL rules concurrently to check if the user is a member.
+  try {
+    await Promise.any(
+      validRules.map(async (rule) => {
+        const accessGroup = createObjectAccessGroup(rule.group);
+        const hasMember = await accessGroup.hasMember(userId);
+        if (hasMember) {
+          return true;
+        }
+        throw new Error("Not a member");
+      }),
+    );
+    return true;
+  } catch (error) {
+    // Promise.any throws an AggregateError if all promises reject (i.e. user is not a member of any valid group)
+    return false;
+  }
 }
