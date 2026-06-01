@@ -68,7 +68,7 @@ export default function Media() {
         description: "Media file deleted successfully",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: "Failed to delete media file",

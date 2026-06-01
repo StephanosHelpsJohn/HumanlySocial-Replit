@@ -113,7 +113,7 @@ export default function InstagramPage() {
       setCaption("");
       queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({ 
         title: "Error", 
         description: error.message || "Failed to post to Instagram", 
