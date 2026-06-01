@@ -21,6 +21,13 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import {
+  InstagramAccount,
+  AnalyticsMetric,
+  Creator,
+  Chat,
+  AIReport
+} from "@shared/schema";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -73,7 +80,7 @@ export default function Dashboard() {
     }
   });
 
-  const { data: metrics } = useQuery({
+  const { data: metrics } = useQuery<{ metrics: AnalyticsMetric[], latest: AnalyticsMetric }>({
     queryKey: ['/api/analytics', currentOrganization?.id, 'metrics', demoMode ? 'demo' : 'real'],
     queryFn: demoMode 
       ? () => fetch(`/api/analytics/${currentOrganization?.id}/demo`).then(res => res.json())
@@ -81,23 +88,23 @@ export default function Dashboard() {
     enabled: !!currentOrganization?.id,
   });
 
-  const { data: creators } = useQuery({
+  const { data: creators } = useQuery<Creator[]>({
     queryKey: ['/api/creators', currentOrganization?.id],
     enabled: !!currentOrganization?.id,
   });
 
-  const { data: chats } = useQuery({
+  const { data: chats } = useQuery<Chat[]>({
     queryKey: ['/api/chats', currentOrganization?.id],
     enabled: !!currentOrganization?.id,
   });
 
-  const { data: aiReports } = useQuery({
+  const { data: aiReports } = useQuery<AIReport[]>({
     queryKey: ['/api/ai-reports', currentOrganization?.id],
     enabled: !!currentOrganization?.id,
   });
 
   // Fetch Instagram accounts
-  const { data: instagramAccounts = [] } = useQuery<any[]>({
+  const { data: instagramAccounts = [] } = useQuery<InstagramAccount[]>({
     queryKey: ['/api/instagram-accounts', currentOrganization?.id],
     enabled: !!currentOrganization?.id,
   });
@@ -115,8 +122,8 @@ export default function Dashboard() {
     }
   });
 
-  const hasInstagramAccounts = (instagramAccounts as any[]).length > 0;
-  const activeAccounts = (instagramAccounts as any[]).filter((account: any) => account.isActive);
+  const hasInstagramAccounts = instagramAccounts.length > 0;
+  const activeAccounts = instagramAccounts.filter((account) => account.isActive);
 
   if (!currentOrganization) {
     return (
@@ -126,8 +133,8 @@ export default function Dashboard() {
     );
   }
 
-  const featuredCreators = (creators as any[])?.slice(0, 3) || [];
-  const recentChats = (chats as any[])?.slice(0, 3) || [];
+  const featuredCreators = creators?.slice(0, 3) || [];
+  const recentChats = chats?.slice(0, 3) || [];
 
   return (
     <div className="space-y-10 p-6 bg-off-white min-h-screen">
@@ -438,15 +445,15 @@ export default function Dashboard() {
       )}
 
       {/* Metrics Overview */}
-      <MetricsOverview metrics={(metrics as any)?.latest} />
+      <MetricsOverview metrics={metrics?.latest} />
 
       {/* Charts and Insights */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <EngagementChart data={(metrics as any)?.metrics} />
+          <EngagementChart data={metrics?.metrics} />
         </div>
         <div>
-          <AIInsights reports={aiReports as any} />
+          <AIInsights reports={aiReports} />
         </div>
       </div>
 
