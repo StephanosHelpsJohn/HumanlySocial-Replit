@@ -1293,10 +1293,18 @@ ${formData.budget || 'Recommended: $500-1000/month split between tools ($200), c
 
   const httpServer = createServer(app);
 
+  // Derive Socket.IO CORS origin from REPLIT_DOMAINS to prevent CSWSH
+  let corsOrigin: boolean | RegExp | string[] = false;
+  if (process.env.REPLIT_DOMAINS) {
+    corsOrigin = process.env.REPLIT_DOMAINS.split(",").map((domain) => `https://${domain}`);
+  } else if (process.env.NODE_ENV !== "production") {
+    corsOrigin = /^http:\/\/localhost(:\d+)?$/;
+  }
+
   // Setup WebSocket for real-time messaging
   const io = new SocketIOServer(httpServer, {
     cors: {
-      origin: "*",
+      origin: corsOrigin,
       methods: ["GET", "POST"]
     }
   });
