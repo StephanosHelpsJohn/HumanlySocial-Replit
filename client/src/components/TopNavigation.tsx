@@ -27,11 +27,11 @@ export default function TopNavigation() {
   };
 
   const getUserDisplayName = () => {
-    if ((user as any)?.firstName && (user as any)?.lastName) {
-      return `${(user as any).firstName} ${(user as any).lastName}`;
+    if (user?.firstName && user?.lastName) {
+      return `${user.firstName} ${user.lastName}`;
     }
-    if ((user as any)?.firstName) return (user as any).firstName;
-    if ((user as any)?.email) return (user as any).email.split('@')[0];
+    if (user?.firstName) return user.firstName;
+    if (user?.email) return user.email.split('@')[0];
     return 'User';
   };
 
@@ -121,7 +121,7 @@ export default function TopNavigation() {
               data-testid="button-user-menu"
             >
               <Avatar className="w-10 h-10 border-3 border-deep-space shadow-md">
-                <AvatarImage src={(user as any)?.profileImageUrl} alt={getUserDisplayName()} />
+                <AvatarImage src={user?.profileImageUrl || undefined} alt={getUserDisplayName()} />
                 <AvatarFallback className="bg-electric-violet text-white text-base font-hero">
                   {getInitials(getUserDisplayName())}
                 </AvatarFallback>
