@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, ChevronLeft, ChevronRight, Calendar, Edit, Trash2, GripVertical, CalendarIcon } from "lucide-react";
 import { SiInstagram, SiFacebook, SiLinkedin, SiTiktok } from "react-icons/si";
+import { type IconType } from "react-icons";
 import { useToast } from "@/hooks/use-toast";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
@@ -148,7 +149,14 @@ interface ContentPiece {
   coverPhoto?: string | null;
 }
 
-const platformIcons: Record<string, { icon: any; color: string; name: string }> = {
+interface ContentFormData {
+  title: string;
+  caption: string;
+  platforms: string[];
+  scheduledFor: string;
+}
+
+const platformIcons: Record<string, { icon: IconType; color: string; name: string }> = {
   instagram: { icon: SiInstagram, color: '#E4405F', name: 'Instagram' },
   facebook: { icon: SiFacebook, color: '#1877F2', name: 'Facebook' },
   linkedin: { icon: SiLinkedin, color: '#0A66C2', name: 'LinkedIn' },
@@ -182,7 +190,7 @@ export default function ContentCatalogPage() {
   const [editingContent, setEditingContent] = useState<ContentPiece | null>(null);
 
   const createContentMutation = useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: ContentFormData) => {
       // First, upload the image if there is one
       let mediaAssets: string[] = [];
       
@@ -267,7 +275,7 @@ export default function ContentCatalogPage() {
       setDialogOpen(false);
       resetForm();
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       console.error('Error creating content:', error);
       toast({ title: "Error", description: "Failed to create content piece", variant: "destructive" });
     }
@@ -429,7 +437,7 @@ export default function ContentCatalogPage() {
   };
 
   const updateContentMutation = useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: ContentFormData) => {
       // Handle media upload if new media is selected
       let mediaAssets: string[] = editingContent?.mediaAssets || [];
       
@@ -511,7 +519,7 @@ export default function ContentCatalogPage() {
       setDialogOpen(false);
       resetForm();
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       console.error('Error updating content:', error);
       toast({ title: "Error", description: "Failed to update content", variant: "destructive" });
     }
@@ -580,7 +588,7 @@ export default function ContentCatalogPage() {
         className: "bg-white border-gray-200 text-black"
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       console.error('Error moving content:', error);
       toast({ title: "Error", description: "Failed to move content", variant: "destructive" });
     }
