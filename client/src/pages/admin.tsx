@@ -7,8 +7,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -18,33 +30,41 @@ export default function Admin() {
   const { currentOrganization } = useStore();
   const queryClient = useQueryClient();
   const [showCreateDialog, setShowCreateDialog] = useState(false);
-  const [createType, setCreateType] = useState<'user' | 'organization' | 'creator'>('user');
+  const [createType, setCreateType] = useState<
+    "user" | "organization" | "creator"
+  >("user");
 
   // Check if user has admin privileges
-  const isAdmin = currentOrganization?.role === 'superadmin' || currentOrganization?.role === 'org_admin';
+  const isAdmin =
+    currentOrganization?.role === "superadmin" ||
+    currentOrganization?.role === "org_admin";
 
   const { data: orgUsers } = useQuery({
-    queryKey: ['/api/admin/users', currentOrganization?.id],
+    queryKey: ["/api/admin/users", currentOrganization?.id],
     enabled: !!currentOrganization?.id && isAdmin,
   });
 
   const { data: organizations } = useQuery({
-    queryKey: ['/api/admin/organizations'],
-    enabled: currentOrganization?.role === 'superadmin',
+    queryKey: ["/api/admin/organizations"],
+    enabled: currentOrganization?.role === "superadmin",
   });
 
   const generateMetricsMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest(`/api/analytics/${currentOrganization?.id}/metrics`, 'POST', {});
+      return await apiRequest(
+        `/api/analytics/${currentOrganization?.id}/metrics`,
+        "POST",
+        {},
+      );
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/analytics'] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
     },
   });
 
   const seedDataMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('/api/admin/seed-data', 'POST', {});
+      return await apiRequest("/api/admin/seed-data", "POST", {});
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries();
@@ -55,7 +75,9 @@ export default function Admin() {
   if (!currentOrganization) {
     return (
       <div className="flex items-center justify-center h-64">
-        <p className="text-neutral-600">Please select an organization to access admin features.</p>
+        <p className="text-neutral-600">
+          Please select an organization to access admin features.
+        </p>
       </div>
     );
   }
@@ -64,8 +86,12 @@ export default function Admin() {
     return (
       <div className="flex flex-col items-center justify-center h-64 text-center">
         <i className="fas fa-lock text-4xl text-neutral-300 mb-4"></i>
-        <h3 className="text-lg font-semibold text-neutral-800 mb-2">Access Restricted</h3>
-        <p className="text-neutral-600">You need administrator privileges to access this page.</p>
+        <h3 className="text-lg font-semibold text-neutral-800 mb-2">
+          Access Restricted
+        </h3>
+        <p className="text-neutral-600">
+          You need administrator privileges to access this page.
+        </p>
       </div>
     );
   }
@@ -75,15 +101,21 @@ export default function Admin() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-neutral-800" data-testid="text-admin-title">
+          <h1
+            className="text-2xl font-bold text-neutral-800"
+            data-testid="text-admin-title"
+          >
             Administration Panel
           </h1>
-          <p className="text-neutral-600 mt-1" data-testid="text-admin-description">
+          <p
+            className="text-neutral-600 mt-1"
+            data-testid="text-admin-description"
+          >
             Manage users, organizations, and system settings
           </p>
         </div>
         <div className="flex items-center space-x-3">
-          <Button 
+          <Button
             onClick={() => seedDataMutation.mutate()}
             disabled={seedDataMutation.isPending}
             variant="outline"
@@ -97,7 +129,7 @@ export default function Admin() {
             )}
             Create Demo Data
           </Button>
-          <Button 
+          <Button
             onClick={() => generateMetricsMutation.mutate()}
             disabled={generateMetricsMutation.isPending}
             variant="outline"
@@ -112,19 +144,32 @@ export default function Admin() {
           </Button>
           <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
             <DialogTrigger asChild>
-              <Button className="bg-hs-primary text-white hover:bg-hs-primary/90" data-testid="button-create-new">
+              <Button
+                className="bg-hs-primary text-white hover:bg-hs-primary/90"
+                data-testid="button-create-new"
+              >
                 <i className="fas fa-plus mr-2"></i>
                 Create New
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Create New {createType.charAt(0).toUpperCase() + createType.slice(1)}</DialogTitle>
+                <DialogTitle>
+                  Create New{" "}
+                  {createType.charAt(0).toUpperCase() + createType.slice(1)}
+                </DialogTitle>
               </DialogHeader>
               <div className="space-y-4">
                 <div>
                   <Label htmlFor="create-type">Type</Label>
-                  <Select value={createType} onValueChange={(value: any) => setCreateType(value)}>
+                  <Select
+                    value={createType}
+                    onValueChange={(value: string) =>
+                      setCreateType(
+                        value as "user" | "organization" | "creator",
+                      )
+                    }
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -137,23 +182,42 @@ export default function Admin() {
                 </div>
                 <div>
                   <Label htmlFor="name">Name</Label>
-                  <Input id="name" placeholder="Enter name" data-testid="input-create-name" />
+                  <Input
+                    id="name"
+                    placeholder="Enter name"
+                    data-testid="input-create-name"
+                  />
                 </div>
                 <div>
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" placeholder="Enter email" data-testid="input-create-email" />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="Enter email"
+                    data-testid="input-create-email"
+                  />
                 </div>
-                {createType === 'creator' && (
+                {createType === "creator" && (
                   <div>
                     <Label htmlFor="bio">Bio</Label>
-                    <Textarea id="bio" placeholder="Enter bio" data-testid="textarea-create-bio" />
+                    <Textarea
+                      id="bio"
+                      placeholder="Enter bio"
+                      data-testid="textarea-create-bio"
+                    />
                   </div>
                 )}
                 <div className="flex justify-end space-x-2">
-                  <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowCreateDialog(false)}
+                  >
                     Cancel
                   </Button>
-                  <Button className="bg-hs-primary text-white hover:bg-hs-primary/90" data-testid="button-create-submit">
+                  <Button
+                    className="bg-hs-primary text-white hover:bg-hs-primary/90"
+                    data-testid="button-create-submit"
+                  >
                     Create
                   </Button>
                 </div>
@@ -166,10 +230,18 @@ export default function Admin() {
       {/* Admin Tabs */}
       <Tabs defaultValue="overview" className="w-full">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger>
-          <TabsTrigger value="users" data-testid="tab-users">Users</TabsTrigger>
-          <TabsTrigger value="organizations" data-testid="tab-organizations">Organizations</TabsTrigger>
-          <TabsTrigger value="settings" data-testid="tab-settings">Settings</TabsTrigger>
+          <TabsTrigger value="overview" data-testid="tab-overview">
+            Overview
+          </TabsTrigger>
+          <TabsTrigger value="users" data-testid="tab-users">
+            Users
+          </TabsTrigger>
+          <TabsTrigger value="organizations" data-testid="tab-organizations">
+            Organizations
+          </TabsTrigger>
+          <TabsTrigger value="settings" data-testid="tab-settings">
+            Settings
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
@@ -182,10 +254,15 @@ export default function Admin() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-neutral-800" data-testid="text-total-users">
+                <div
+                  className="text-2xl font-bold text-neutral-800"
+                  data-testid="text-total-users"
+                >
                   {orgUsers?.length || 0}
                 </div>
-                <p className="text-sm text-neutral-600">Active users in organization</p>
+                <p className="text-sm text-neutral-600">
+                  Active users in organization
+                </p>
               </CardContent>
             </Card>
 
@@ -197,11 +274,18 @@ export default function Admin() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-neutral-800" data-testid="text-total-orgs">
-                  {currentOrganization?.role === 'superadmin' ? organizations?.length || 0 : 1}
+                <div
+                  className="text-2xl font-bold text-neutral-800"
+                  data-testid="text-total-orgs"
+                >
+                  {currentOrganization?.role === "superadmin"
+                    ? organizations?.length || 0
+                    : 1}
                 </div>
                 <p className="text-sm text-neutral-600">
-                  {currentOrganization?.role === 'superadmin' ? 'Total organizations' : 'Current organization'}
+                  {currentOrganization?.role === "superadmin"
+                    ? "Total organizations"
+                    : "Current organization"}
                 </p>
               </CardContent>
             </Card>
@@ -218,7 +302,9 @@ export default function Admin() {
                   <i className="fas fa-check-circle mr-1"></i>
                   Operational
                 </Badge>
-                <p className="text-sm text-neutral-600 mt-2">All systems running normally</p>
+                <p className="text-sm text-neutral-600 mt-2">
+                  All systems running normally
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -230,31 +316,52 @@ export default function Admin() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                <div className="flex items-center space-x-3 p-3 bg-neutral-50 rounded-lg" data-testid="admin-activity-1">
+                <div
+                  className="flex items-center space-x-3 p-3 bg-neutral-50 rounded-lg"
+                  data-testid="admin-activity-1"
+                >
                   <div className="w-8 h-8 bg-hs-primary/20 rounded-full flex items-center justify-center">
                     <i className="fas fa-user-plus text-hs-primary text-sm"></i>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-neutral-800">New user registered</p>
-                    <p className="text-xs text-neutral-600">john.doe@example.com - 2 hours ago</p>
+                    <p className="text-sm font-medium text-neutral-800">
+                      New user registered
+                    </p>
+                    <p className="text-xs text-neutral-600">
+                      john.doe@example.com - 2 hours ago
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-center space-x-3 p-3 bg-neutral-50 rounded-lg" data-testid="admin-activity-2">
+                <div
+                  className="flex items-center space-x-3 p-3 bg-neutral-50 rounded-lg"
+                  data-testid="admin-activity-2"
+                >
                   <div className="w-8 h-8 bg-hs-secondary/20 rounded-full flex items-center justify-center">
                     <i className="fas fa-cog text-hs-secondary text-sm"></i>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-neutral-800">Organization settings updated</p>
-                    <p className="text-xs text-neutral-600">Privacy policy updated - 1 day ago</p>
+                    <p className="text-sm font-medium text-neutral-800">
+                      Organization settings updated
+                    </p>
+                    <p className="text-xs text-neutral-600">
+                      Privacy policy updated - 1 day ago
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-center space-x-3 p-3 bg-neutral-50 rounded-lg" data-testid="admin-activity-3">
+                <div
+                  className="flex items-center space-x-3 p-3 bg-neutral-50 rounded-lg"
+                  data-testid="admin-activity-3"
+                >
                   <div className="w-8 h-8 bg-hs-accent/20 rounded-full flex items-center justify-center">
                     <i className="fas fa-database text-hs-accent text-sm"></i>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-neutral-800">Database backup completed</p>
-                    <p className="text-xs text-neutral-600">Automated backup - 1 day ago</p>
+                    <p className="text-sm font-medium text-neutral-800">
+                      Database backup completed
+                    </p>
+                    <p className="text-xs text-neutral-600">
+                      Automated backup - 1 day ago
+                    </p>
                   </div>
                 </div>
               </div>
@@ -268,7 +375,11 @@ export default function Admin() {
               <div className="flex items-center justify-between">
                 <CardTitle>User Management</CardTitle>
                 <div className="flex items-center space-x-2">
-                  <Input placeholder="Search users..." className="w-64" data-testid="input-search-users" />
+                  <Input
+                    placeholder="Search users..."
+                    className="w-64"
+                    data-testid="input-search-users"
+                  />
                   <Button variant="outline" data-testid="button-search-users">
                     <i className="fas fa-search"></i>
                   </Button>
@@ -278,27 +389,44 @@ export default function Admin() {
             <CardContent>
               <div className="space-y-3">
                 {orgUsers && orgUsers.length > 0 ? (
-                  orgUsers.map((orgUser: any, index: number) => (
-                    <div key={index} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg" data-testid={`user-item-${index}`}>
+                  orgUsers.map((orgUser: { role?: string }, index: number) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-between p-3 border border-gray-200 rounded-lg"
+                      data-testid={`user-item-${index}`}
+                    >
                       <div className="flex items-center space-x-3">
                         <div className="w-10 h-10 bg-hs-primary/20 rounded-full flex items-center justify-center">
                           <i className="fas fa-user text-hs-primary"></i>
                         </div>
                         <div>
-                          <p className="font-medium text-neutral-800">User {index + 1}</p>
-                          <p className="text-sm text-neutral-600">user{index + 1}@example.com</p>
+                          <p className="font-medium text-neutral-800">
+                            User {index + 1}
+                          </p>
+                          <p className="text-sm text-neutral-600">
+                            user{index + 1}@example.com
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Badge className="capitalize">{orgUser.role || 'contributor'}</Badge>
-                        <Button variant="outline" size="sm" data-testid={`button-edit-user-${index}`}>
+                        <Badge className="capitalize">
+                          {orgUser.role || "contributor"}
+                        </Badge>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          data-testid={`button-edit-user-${index}`}
+                        >
                           Edit
                         </Button>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-8" data-testid="no-users-state">
+                  <div
+                    className="text-center py-8"
+                    data-testid="no-users-state"
+                  >
                     <i className="fas fa-users text-4xl text-neutral-300 mb-4"></i>
                     <p className="text-neutral-600">No users found</p>
                   </div>
@@ -314,30 +442,48 @@ export default function Admin() {
               <CardTitle>Organization Management</CardTitle>
             </CardHeader>
             <CardContent>
-              {currentOrganization?.role === 'superadmin' ? (
+              {currentOrganization?.role === "superadmin" ? (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 border border-gray-200 rounded-lg" data-testid="org-item-current">
+                  <div
+                    className="flex items-center justify-between p-3 border border-gray-200 rounded-lg"
+                    data-testid="org-item-current"
+                  >
                     <div className="flex items-center space-x-3">
                       <div className="w-10 h-10 bg-hs-primary/20 rounded-full flex items-center justify-center">
                         <i className="fas fa-building text-hs-primary"></i>
                       </div>
                       <div>
-                        <p className="font-medium text-neutral-800">{currentOrganization.name}</p>
-                        <p className="text-sm text-neutral-600">{currentOrganization.slug}</p>
+                        <p className="font-medium text-neutral-800">
+                          {currentOrganization.name}
+                        </p>
+                        <p className="text-sm text-neutral-600">
+                          {currentOrganization.slug}
+                        </p>
                       </div>
                     </div>
                     <div className="flex items-center space-x-2">
-                      <Badge className="bg-green-100 text-green-800">Active</Badge>
-                      <Button variant="outline" size="sm" data-testid="button-edit-org">
+                      <Badge className="bg-green-100 text-green-800">
+                        Active
+                      </Badge>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        data-testid="button-edit-org"
+                      >
                         Edit
                       </Button>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="text-center py-8" data-testid="org-access-denied">
+                <div
+                  className="text-center py-8"
+                  data-testid="org-access-denied"
+                >
                   <i className="fas fa-lock text-4xl text-neutral-300 mb-4"></i>
-                  <p className="text-neutral-600">Only super administrators can manage organizations</p>
+                  <p className="text-neutral-600">
+                    Only super administrators can manage organizations
+                  </p>
                 </div>
               )}
             </CardContent>
@@ -352,14 +498,14 @@ export default function Admin() {
             <CardContent className="space-y-6">
               <div>
                 <Label htmlFor="org-name">Organization Name</Label>
-                <Input 
-                  id="org-name" 
-                  value={currentOrganization?.name || ''} 
+                <Input
+                  id="org-name"
+                  value={currentOrganization?.name || ""}
                   readOnly
                   data-testid="input-org-name"
                 />
               </div>
-              
+
               <div>
                 <Label htmlFor="api-status">API Status</Label>
                 <div className="flex items-center space-x-2 mt-2">
@@ -367,7 +513,9 @@ export default function Admin() {
                     <i className="fas fa-check-circle mr-1"></i>
                     Connected
                   </Badge>
-                  <span className="text-sm text-neutral-600">Instagram API</span>
+                  <span className="text-sm text-neutral-600">
+                    Instagram API
+                  </span>
                 </div>
               </div>
 
@@ -376,11 +524,15 @@ export default function Admin() {
                 <div className="space-y-2 mt-2">
                   <div className="flex items-center justify-between p-2 border border-gray-200 rounded">
                     <span className="text-sm">AI Insights</span>
-                    <Badge className="bg-green-100 text-green-800">Enabled</Badge>
+                    <Badge className="bg-green-100 text-green-800">
+                      Enabled
+                    </Badge>
                   </div>
                   <div className="flex items-center justify-between p-2 border border-gray-200 rounded">
                     <span className="text-sm">Creator Network</span>
-                    <Badge className="bg-green-100 text-green-800">Enabled</Badge>
+                    <Badge className="bg-green-100 text-green-800">
+                      Enabled
+                    </Badge>
                   </div>
                   <div className="flex items-center justify-between p-2 border border-gray-200 rounded">
                     <span className="text-sm">Advanced Analytics</span>
@@ -390,7 +542,10 @@ export default function Admin() {
               </div>
 
               <div className="pt-4 border-t border-gray-200">
-                <Button className="bg-hs-primary text-white hover:bg-hs-primary/90" data-testid="button-save-settings">
+                <Button
+                  className="bg-hs-primary text-white hover:bg-hs-primary/90"
+                  data-testid="button-save-settings"
+                >
                   Save Settings
                 </Button>
               </div>
