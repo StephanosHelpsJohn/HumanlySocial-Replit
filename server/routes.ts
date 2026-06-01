@@ -95,20 +95,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin seed data endpoint
-  app.post('/api/admin/seed-data', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const result = await seedDummyData();
-      res.json({ 
-        message: "Demo data created successfully",
-        data: result 
-      });
-    } catch (error) {
-      console.error("Error seeding data:", error);
-      res.status(500).json({ message: "Failed to create demo data" });
-    }
-  });
 
   // Organization routes
   app.get('/api/organizations/:id', isAuthenticated, async (req: any, res) => {
