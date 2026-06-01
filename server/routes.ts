@@ -45,8 +45,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Try to find existing organization
         try {
-          const existingOrgs = await storage.getAllOrganizations();
-          defaultOrg = existingOrgs.find(org => org.slug === slug);
+          defaultOrg = await storage.getOrganizationBySlug(slug);
         } catch (error) {
           // Continue if search fails
         }
@@ -61,8 +60,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             });
           } catch (error) {
             // If creation fails due to duplicate, try to find it again
-            const existingOrgs = await storage.getAllOrganizations();
-            defaultOrg = existingOrgs.find(org => org.slug === slug);
+            defaultOrg = await storage.getOrganizationBySlug(slug);
           }
         }
         
