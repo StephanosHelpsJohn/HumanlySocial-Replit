@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useStore } from '@/store/useStore';
 import { Loader2, Edit3, Save, RefreshCw, FileText, Trash } from 'lucide-react';
+import type { AIReport } from '@shared/schema';
 
 interface QuestionnaireData {
   // Business Goals & Objectives
@@ -79,7 +80,7 @@ export default function ContentStrategyPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [editedStrategy, setEditedStrategy] = useState<string>('');
   const [currentStrategyId, setCurrentStrategyId] = useState<string | null>(null);
-  const [savedStrategies, setSavedStrategies] = useState<any[]>([]);
+  const [savedStrategies, setSavedStrategies] = useState<AIReport[]>([]);
   const [showSavedStrategies, setShowSavedStrategies] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
@@ -210,7 +211,7 @@ export default function ContentStrategyPage() {
     generateStrategyMutation.mutate(formData);
   };
 
-  const loadSavedStrategy = (strategy: any) => {
+  const loadSavedStrategy = (strategy: AIReport) => {
     setGeneratedStrategy(strategy.content);
     setEditedStrategy(strategy.content);
     setCurrentStrategyId(strategy.id);
