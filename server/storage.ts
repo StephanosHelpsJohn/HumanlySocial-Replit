@@ -37,7 +37,7 @@ import {
   type InsertAIReport,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, asc, like, inArray, sql } from "drizzle-orm";
+import { eq, and, desc, asc, like, inArray, sql, gte, lte } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -431,11 +431,11 @@ export class DatabaseStorage implements IStorage {
     let conditions = [eq(analyticsMetrics.organizationId, orgId)];
 
     if (startDate) {
-      conditions.push(sql`${analyticsMetrics.date} >= ${startDate}`);
+      conditions.push(gte(analyticsMetrics.date, startDate));
     }
 
     if (endDate) {
-      conditions.push(sql`${analyticsMetrics.date} <= ${endDate}`);
+      conditions.push(lte(analyticsMetrics.date, endDate));
     }
 
     return await db
