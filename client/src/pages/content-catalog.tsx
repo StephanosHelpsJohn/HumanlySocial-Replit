@@ -267,7 +267,7 @@ export default function ContentCatalogPage() {
       setDialogOpen(false);
       resetForm();
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       console.error('Error creating content:', error);
       toast({ title: "Error", description: "Failed to create content piece", variant: "destructive" });
     }
@@ -511,7 +511,7 @@ export default function ContentCatalogPage() {
       setDialogOpen(false);
       resetForm();
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       console.error('Error updating content:', error);
       toast({ title: "Error", description: "Failed to update content", variant: "destructive" });
     }
@@ -580,7 +580,7 @@ export default function ContentCatalogPage() {
         className: "bg-white border-gray-200 text-black"
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       console.error('Error moving content:', error);
       toast({ title: "Error", description: "Failed to move content", variant: "destructive" });
     }
