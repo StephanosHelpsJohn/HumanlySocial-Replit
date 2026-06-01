@@ -44,77 +44,120 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getAllUsers(): Promise<User[]>;
   upsertUser(user: UpsertUser): Promise<User>;
-  
+
   // Organization operations
   getOrganization(id: string): Promise<Organization | undefined>;
   getOrganizationBySlug(slug: string): Promise<Organization | undefined>;
+  getOrganizations(ids: string[]): Promise<Organization[]>;
   getAllOrganizations(): Promise<Organization[]>;
   createOrganization(org: InsertOrganization): Promise<Organization>;
-  updateOrganization(id: string, org: Partial<InsertOrganization>): Promise<Organization>;
-  
+  updateOrganization(
+    id: string,
+    org: Partial<InsertOrganization>,
+  ): Promise<Organization>;
+
   // User organization operations
   getUserOrganizations(userId: string): Promise<UserOrganization[]>;
-  getUserOrganization(userId: string, orgId: string): Promise<UserOrganization | undefined>;
-  createUserOrganization(userOrg: InsertUserOrganization): Promise<UserOrganization>;
-  updateUserRole(userId: string, orgId: string, role: string): Promise<UserOrganization>;
-  
+  getUserOrganization(
+    userId: string,
+    orgId: string,
+  ): Promise<UserOrganization | undefined>;
+  createUserOrganization(
+    userOrg: InsertUserOrganization,
+  ): Promise<UserOrganization>;
+  updateUserRole(
+    userId: string,
+    orgId: string,
+    role: string,
+  ): Promise<UserOrganization>;
+
   // Creator operations
   getCreator(id: string): Promise<Creator | undefined>;
   getCreatorsByOrganization(orgId: string): Promise<Creator[]>;
-  searchCreators(orgId: string, filters?: {
-    location?: string;
-    skills?: string[];
-    minRate?: number;
-    maxRate?: number;
-  }): Promise<Creator[]>;
+  searchCreators(
+    orgId: string,
+    filters?: {
+      location?: string;
+      skills?: string[];
+      minRate?: number;
+      maxRate?: number;
+    },
+  ): Promise<Creator[]>;
   createCreator(creator: InsertCreator): Promise<Creator>;
   updateCreator(id: string, creator: Partial<InsertCreator>): Promise<Creator>;
-  
+
   // Chat operations
   getChat(id: string): Promise<Chat | undefined>;
   getChatsByOrganization(orgId: string): Promise<Chat[]>;
   getUserChats(userId: string, orgId: string): Promise<Chat[]>;
   createChat(chat: InsertChat): Promise<Chat>;
-  
+
   // Chat member operations
   getChatMembers(chatId: string): Promise<ChatMember[]>;
   addChatMember(member: InsertChatMember): Promise<ChatMember>;
-  removeChatMember(chatId: string, userId?: string, creatorId?: string): Promise<void>;
-  
+  removeChatMember(
+    chatId: string,
+    userId?: string,
+    creatorId?: string,
+  ): Promise<void>;
+
   // Message operations
-  getMessages(chatId: string, limit?: number, offset?: number): Promise<Message[]>;
+  getMessages(
+    chatId: string,
+    limit?: number,
+    offset?: number,
+  ): Promise<Message[]>;
   createMessage(message: InsertMessage): Promise<Message>;
   markMessageAsRead(messageId: string, userId: string): Promise<void>;
-  
+
   // Media operations
   getMediaAsset(id: string): Promise<MediaAsset | undefined>;
   getMediaAssetsByOrganization(orgId: string): Promise<MediaAsset[]>;
   createMediaAsset(asset: InsertMediaAsset): Promise<MediaAsset>;
-  updateMediaAsset(id: string, asset: Partial<InsertMediaAsset>): Promise<MediaAsset>;
+  updateMediaAsset(
+    id: string,
+    asset: Partial<InsertMediaAsset>,
+  ): Promise<MediaAsset>;
   deleteMediaAsset(id: string): Promise<void>;
-  
+
   // Instagram operations
   getInstagramAccount(id: string): Promise<InstagramAccount | undefined>;
-  getInstagramAccountsByOrganization(orgId: string): Promise<InstagramAccount[]>;
-  createInstagramAccount(account: InsertInstagramAccount): Promise<InstagramAccount>;
-  updateInstagramAccount(id: string, account: Partial<InsertInstagramAccount>): Promise<InstagramAccount>;
-  
+  getInstagramAccountsByOrganization(
+    orgId: string,
+  ): Promise<InstagramAccount[]>;
+  createInstagramAccount(
+    account: InsertInstagramAccount,
+  ): Promise<InstagramAccount>;
+  updateInstagramAccount(
+    id: string,
+    account: Partial<InsertInstagramAccount>,
+  ): Promise<InstagramAccount>;
+
   // Post operations
   getPost(id: string): Promise<Post | undefined>;
   getPostsByOrganization(orgId: string): Promise<Post[]>;
   createPost(post: InsertPost): Promise<Post>;
   updatePost(id: string, post: Partial<InsertPost>): Promise<Post>;
-  
+
   // Analytics operations
-  getAnalyticsMetrics(orgId: string, startDate?: Date, endDate?: Date): Promise<AnalyticsMetric[]>;
-  createAnalyticsMetric(metric: InsertAnalyticsMetric): Promise<AnalyticsMetric>;
+  getAnalyticsMetrics(
+    orgId: string,
+    startDate?: Date,
+    endDate?: Date,
+  ): Promise<AnalyticsMetric[]>;
+  createAnalyticsMetric(
+    metric: InsertAnalyticsMetric,
+  ): Promise<AnalyticsMetric>;
   getLatestMetrics(orgId: string): Promise<AnalyticsMetric | undefined>;
-  
+
   // AI Report operations
   getAIReports(orgId: string): Promise<AIReport[]>;
   getAIReport(id: string): Promise<AIReport | undefined>;
   createAIReport(report: InsertAIReport): Promise<AIReport>;
-  updateAIReport(id: string, report: Partial<InsertAIReport>): Promise<AIReport>;
+  updateAIReport(
+    id: string,
+    report: Partial<InsertAIReport>,
+  ): Promise<AIReport>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -145,17 +188,34 @@ export class DatabaseStorage implements IStorage {
 
   // Organization operations
   async getOrganization(id: string): Promise<Organization | undefined> {
-    const [org] = await db.select().from(organizations).where(eq(organizations.id, id));
+    const [org] = await db
+      .select()
+      .from(organizations)
+      .where(eq(organizations.id, id));
     return org;
   }
 
   async getOrganizationBySlug(slug: string): Promise<Organization | undefined> {
-    const [org] = await db.select().from(organizations).where(eq(organizations.slug, slug));
+    const [org] = await db
+      .select()
+      .from(organizations)
+      .where(eq(organizations.slug, slug));
     return org;
   }
 
+  async getOrganizations(ids: string[]): Promise<Organization[]> {
+    if (!ids || ids.length === 0) return [];
+    return await db
+      .select()
+      .from(organizations)
+      .where(inArray(organizations.id, ids));
+  }
+
   async getAllOrganizations(): Promise<Organization[]> {
-    return await db.select().from(organizations).orderBy(desc(organizations.createdAt));
+    return await db
+      .select()
+      .from(organizations)
+      .orderBy(desc(organizations.createdAt));
   }
 
   async createOrganization(org: InsertOrganization): Promise<Organization> {
@@ -163,7 +223,10 @@ export class DatabaseStorage implements IStorage {
     return created;
   }
 
-  async updateOrganization(id: string, org: Partial<InsertOrganization>): Promise<Organization> {
+  async updateOrganization(
+    id: string,
+    org: Partial<InsertOrganization>,
+  ): Promise<Organization> {
     const [updated] = await db
       .update(organizations)
       .set({ ...org, updatedAt: new Date() })
@@ -174,34 +237,62 @@ export class DatabaseStorage implements IStorage {
 
   // User organization operations
   async getUserOrganizations(userId: string): Promise<UserOrganization[]> {
-    return await db.select().from(userOrganizations).where(eq(userOrganizations.userId, userId));
+    return await db
+      .select()
+      .from(userOrganizations)
+      .where(eq(userOrganizations.userId, userId));
   }
 
-  async getUserOrganization(userId: string, orgId: string): Promise<UserOrganization | undefined> {
+  async getUserOrganization(
+    userId: string,
+    orgId: string,
+  ): Promise<UserOrganization | undefined> {
     const [userOrg] = await db
       .select()
       .from(userOrganizations)
-      .where(and(eq(userOrganizations.userId, userId), eq(userOrganizations.organizationId, orgId)));
+      .where(
+        and(
+          eq(userOrganizations.userId, userId),
+          eq(userOrganizations.organizationId, orgId),
+        ),
+      );
     return userOrg;
   }
 
-  async createUserOrganization(userOrg: InsertUserOrganization): Promise<UserOrganization> {
-    const [created] = await db.insert(userOrganizations).values(userOrg).returning();
+  async createUserOrganization(
+    userOrg: InsertUserOrganization,
+  ): Promise<UserOrganization> {
+    const [created] = await db
+      .insert(userOrganizations)
+      .values(userOrg)
+      .returning();
     return created;
   }
 
-  async updateUserRole(userId: string, orgId: string, role: string): Promise<UserOrganization> {
+  async updateUserRole(
+    userId: string,
+    orgId: string,
+    role: string,
+  ): Promise<UserOrganization> {
     const [updated] = await db
       .update(userOrganizations)
       .set({ role: role as any })
-      .where(and(eq(userOrganizations.userId, userId), eq(userOrganizations.organizationId, orgId)))
+      .where(
+        and(
+          eq(userOrganizations.userId, userId),
+          eq(userOrganizations.organizationId, orgId),
+        ),
+      )
       .returning();
     return updated;
   }
 
   // Creator operations
   async getCreator(id: string): Promise<Creator | undefined> {
-    const [creator] = await db.select().from(creators).where(eq(creators.id, id));
+    const [creator] = await db
+      .select()
+      .from(creators)
+      .where(eq(creators.id, id));
     return creator;
   }
 
@@ -213,12 +304,15 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(creators.createdAt));
   }
 
-  async searchCreators(orgId: string, filters?: {
-    location?: string;
-    skills?: string[];
-    minRate?: number;
-    maxRate?: number;
-  }): Promise<Creator[]> {
+  async searchCreators(
+    orgId: string,
+    filters?: {
+      location?: string;
+      skills?: string[];
+      minRate?: number;
+      maxRate?: number;
+    },
+  ): Promise<Creator[]> {
     const whereConditions = [eq(creators.organizationId, orgId)];
 
     if (filters?.location) {
@@ -237,7 +331,10 @@ export class DatabaseStorage implements IStorage {
     return created;
   }
 
-  async updateCreator(id: string, creator: Partial<InsertCreator>): Promise<Creator> {
+  async updateCreator(
+    id: string,
+    creator: Partial<InsertCreator>,
+  ): Promise<Creator> {
     const [updated] = await db
       .update(creators)
       .set({ ...creator, updatedAt: new Date() })
@@ -262,7 +359,7 @@ export class DatabaseStorage implements IStorage {
 
   async getUserChats(userId: string, orgId: string): Promise<Chat[]> {
     return await db
-      .select({ 
+      .select({
         id: chats.id,
         organizationId: chats.organizationId,
         type: chats.type,
@@ -273,10 +370,9 @@ export class DatabaseStorage implements IStorage {
       })
       .from(chats)
       .innerJoin(chatMembers, eq(chats.id, chatMembers.chatId))
-      .where(and(
-        eq(chats.organizationId, orgId),
-        eq(chatMembers.userId, userId)
-      ))
+      .where(
+        and(eq(chats.organizationId, orgId), eq(chatMembers.userId, userId)),
+      )
       .orderBy(desc(chats.updatedAt));
   }
 
@@ -287,7 +383,10 @@ export class DatabaseStorage implements IStorage {
 
   // Chat member operations
   async getChatMembers(chatId: string): Promise<ChatMember[]> {
-    return await db.select().from(chatMembers).where(eq(chatMembers.chatId, chatId));
+    return await db
+      .select()
+      .from(chatMembers)
+      .where(eq(chatMembers.chatId, chatId));
   }
 
   async addChatMember(member: InsertChatMember): Promise<ChatMember> {
@@ -295,22 +394,30 @@ export class DatabaseStorage implements IStorage {
     return created;
   }
 
-  async removeChatMember(chatId: string, userId?: string, creatorId?: string): Promise<void> {
+  async removeChatMember(
+    chatId: string,
+    userId?: string,
+    creatorId?: string,
+  ): Promise<void> {
     const whereConditions = [eq(chatMembers.chatId, chatId)];
-    
+
     if (userId) {
       whereConditions.push(eq(chatMembers.userId, userId));
     }
-    
+
     if (creatorId) {
       whereConditions.push(eq(chatMembers.creatorId, creatorId));
     }
-    
+
     await db.delete(chatMembers).where(and(...whereConditions));
   }
 
   // Message operations
-  async getMessages(chatId: string, limit = 50, offset = 0): Promise<Message[]> {
+  async getMessages(
+    chatId: string,
+    limit = 50,
+    offset = 0,
+  ): Promise<Message[]> {
     return await db
       .select()
       .from(messages)
@@ -329,14 +436,17 @@ export class DatabaseStorage implements IStorage {
     await db
       .update(messages)
       .set({
-        readBy: sql`COALESCE(${messages.readBy}, '[]'::jsonb) || ${JSON.stringify([userId])}::jsonb`
+        readBy: sql`COALESCE(${messages.readBy}, '[]'::jsonb) || ${JSON.stringify([userId])}::jsonb`,
       })
       .where(eq(messages.id, messageId));
   }
 
   // Media operations
   async getMediaAsset(id: string): Promise<MediaAsset | undefined> {
-    const [asset] = await db.select().from(mediaAssets).where(eq(mediaAssets.id, id));
+    const [asset] = await db
+      .select()
+      .from(mediaAssets)
+      .where(eq(mediaAssets.id, id));
     return asset;
   }
 
@@ -353,7 +463,10 @@ export class DatabaseStorage implements IStorage {
     return created;
   }
 
-  async updateMediaAsset(id: string, asset: Partial<InsertMediaAsset>): Promise<MediaAsset> {
+  async updateMediaAsset(
+    id: string,
+    asset: Partial<InsertMediaAsset>,
+  ): Promise<MediaAsset> {
     const [updated] = await db
       .update(mediaAssets)
       .set(asset)
@@ -368,11 +481,16 @@ export class DatabaseStorage implements IStorage {
 
   // Instagram operations
   async getInstagramAccount(id: string): Promise<InstagramAccount | undefined> {
-    const [account] = await db.select().from(instagramAccounts).where(eq(instagramAccounts.id, id));
+    const [account] = await db
+      .select()
+      .from(instagramAccounts)
+      .where(eq(instagramAccounts.id, id));
     return account;
   }
 
-  async getInstagramAccountsByOrganization(orgId: string): Promise<InstagramAccount[]> {
+  async getInstagramAccountsByOrganization(
+    orgId: string,
+  ): Promise<InstagramAccount[]> {
     return await db
       .select()
       .from(instagramAccounts)
@@ -380,12 +498,20 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(instagramAccounts.createdAt));
   }
 
-  async createInstagramAccount(account: InsertInstagramAccount): Promise<InstagramAccount> {
-    const [created] = await db.insert(instagramAccounts).values(account).returning();
+  async createInstagramAccount(
+    account: InsertInstagramAccount,
+  ): Promise<InstagramAccount> {
+    const [created] = await db
+      .insert(instagramAccounts)
+      .values(account)
+      .returning();
     return created;
   }
 
-  async updateInstagramAccount(id: string, account: Partial<InsertInstagramAccount>): Promise<InstagramAccount> {
+  async updateInstagramAccount(
+    id: string,
+    account: Partial<InsertInstagramAccount>,
+  ): Promise<InstagramAccount> {
     const [updated] = await db
       .update(instagramAccounts)
       .set({ ...account, updatedAt: new Date() })
@@ -427,7 +553,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Analytics operations
-  async getAnalyticsMetrics(orgId: string, startDate?: Date, endDate?: Date): Promise<AnalyticsMetric[]> {
+  async getAnalyticsMetrics(
+    orgId: string,
+    startDate?: Date,
+    endDate?: Date,
+  ): Promise<AnalyticsMetric[]> {
     let conditions = [eq(analyticsMetrics.organizationId, orgId)];
 
     if (startDate) {
@@ -445,8 +575,13 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(analyticsMetrics.date));
   }
 
-  async createAnalyticsMetric(metric: InsertAnalyticsMetric): Promise<AnalyticsMetric> {
-    const [created] = await db.insert(analyticsMetrics).values(metric).returning();
+  async createAnalyticsMetric(
+    metric: InsertAnalyticsMetric,
+  ): Promise<AnalyticsMetric> {
+    const [created] = await db
+      .insert(analyticsMetrics)
+      .values(metric)
+      .returning();
     return created;
   }
 
@@ -470,7 +605,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAIReport(id: string): Promise<AIReport | undefined> {
-    const [report] = await db.select().from(aiReports).where(eq(aiReports.id, id));
+    const [report] = await db
+      .select()
+      .from(aiReports)
+      .where(eq(aiReports.id, id));
     return report;
   }
 
@@ -479,7 +617,10 @@ export class DatabaseStorage implements IStorage {
     return created;
   }
 
-  async updateAIReport(id: string, report: Partial<InsertAIReport>): Promise<AIReport> {
+  async updateAIReport(
+    id: string,
+    report: Partial<InsertAIReport>,
+  ): Promise<AIReport> {
     const [updated] = await db
       .update(aiReports)
       .set(report)
