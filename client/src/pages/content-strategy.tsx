@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useStore } from '@/store/useStore';
 import { Loader2, Edit3, Save, RefreshCw, FileText, Trash } from 'lucide-react';
+import type { AIReport } from '@shared/schema';
 
 interface QuestionnaireData {
   // Business Goals & Objectives
@@ -47,6 +48,12 @@ interface QuestionnaireData {
   openToExperimenting: string;
 }
 
+interface GenerateStrategyResponse {
+  strategy: string;
+  savedStrategyId?: string;
+  isDemo?: boolean;
+}
+
 const initialData: QuestionnaireData = {
   bigPicture: '',
   primaryGoal: '',
@@ -79,7 +86,7 @@ export default function ContentStrategyPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [editedStrategy, setEditedStrategy] = useState<string>('');
   const [currentStrategyId, setCurrentStrategyId] = useState<string | null>(null);
-  const [savedStrategies, setSavedStrategies] = useState<any[]>([]);
+  const [savedStrategies, setSavedStrategies] = useState<AIReport[]>([]);
   const [showSavedStrategies, setShowSavedStrategies] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
@@ -122,22 +129,24 @@ export default function ContentStrategyPage() {
       
       return response.json();
     },
-    onSuccess: (data: any) => {
+    onSuccess: (data: GenerateStrategyResponse) => {
       setGeneratedStrategy(data.strategy);
       setEditedStrategy(data.strategy);
-      setCurrentStrategyId(data.savedStrategyId);
+      setCurrentStrategyId(data.savedStrategyId || null);
       toast({
         title: "Content Strategy Generated!",
         description: data.isDemo ? "Demo strategy generated and saved!" : "Your personalized content strategy has been generated and saved!",
       });
       loadSavedStrategies(); // Refresh the saved strategies list
     },
-    onError: async (error: any) => {
+    onError: async (error: Error | unknown) => {
       console.error("Strategy generation error:", error);
       
+      const err = error as Error & { response?: Response };
+
       // Try to parse the response to see if we got a fallback strategy
       try {
-        const response = await error.response?.json?.();
+        const response = await err.response?.json?.();
         if (response?.strategy) {
           setGeneratedStrategy(response.strategy);
           setEditedStrategy(response.strategy);
@@ -153,9 +162,10 @@ export default function ContentStrategyPage() {
       
       let errorMessage = "Failed to generate content strategy. Please try again.";
       
-      if (error.message.includes("quota exceeded") || error.message.includes("429")) {
+      const errMsg = err.message || "";
+      if (errMsg.includes("quota exceeded") || errMsg.includes("429")) {
         errorMessage = "OpenAI API quota exceeded. Using demo strategy instead.";
-      } else if (error.message.includes("401") || error.message.includes("invalid")) {
+      } else if (errMsg.includes("401") || errMsg.includes("invalid")) {
         errorMessage = "API key issue. Using demo strategy instead.";
       }
       
@@ -210,7 +220,7 @@ export default function ContentStrategyPage() {
     generateStrategyMutation.mutate(formData);
   };
 
-  const loadSavedStrategy = (strategy: any) => {
+  const loadSavedStrategy = (strategy: AIReport) => {
     setGeneratedStrategy(strategy.content);
     setEditedStrategy(strategy.content);
     setCurrentStrategyId(strategy.id);
