@@ -15,9 +15,9 @@ export async function seedDummyData() {
         currency: "USD",
         branding: {
           primaryColor: "#22c55e",
-          secondaryColor: "#16a34a"
-        }
-      }
+          secondaryColor: "#16a34a",
+        },
+      },
     });
 
     console.log("✅ Created organization:", org.name);
@@ -31,7 +31,7 @@ export async function seedDummyData() {
       await storage.createUserOrganization({
         userId: currentUser.id,
         organizationId: org.id,
-        role: "org_admin"
+        role: "org_admin",
       });
 
       console.log("✅ Added user to organization as admin");
@@ -53,7 +53,7 @@ export async function seedDummyData() {
         portfolioUrls: ["https://instagram.com/mayasustainablestyle"],
         status: "approved" as const,
         tags: ["micro-influencer", "fashion", "sustainability"],
-        availability: true
+        availability: true,
       },
       {
         organizationId: org.id,
@@ -69,7 +69,7 @@ export async function seedDummyData() {
         portfolioUrls: ["https://instagram.com/alexfiteco"],
         status: "approved" as const,
         tags: ["fitness", "wellness", "eco-friendly"],
-        availability: true
+        availability: true,
       },
       {
         organizationId: org.id,
@@ -85,42 +85,46 @@ export async function seedDummyData() {
         portfolioUrls: ["https://instagram.com/sophiesgreenspace"],
         status: "pending" as const,
         tags: ["home", "garden", "zero-waste"],
-        availability: false
-      }
+        availability: false,
+      },
     ];
 
-    for (const creatorData of creators) {
-      await storage.createCreator(creatorData);
-    }
+    await Promise.all(
+      creators.map((creatorData) => storage.createCreator(creatorData)),
+    );
 
     console.log("✅ Created creators");
 
     // Create analytics metrics for the past 30 days
     const today = new Date();
+    const analyticsPromises = [];
     for (let i = 0; i < 30; i++) {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
-      
+
       const baseFollowers = 24000;
       const variation = Math.floor(Math.random() * 200) - 100;
-      
-      await storage.createAnalyticsMetric({
-        organizationId: org.id,
-        date,
-        followers: baseFollowers + variation + (i * 10),
-        following: 1200 + Math.floor(Math.random() * 50),
-        posts: 120 + Math.floor(i / 5),
-        impressions: 45000 + Math.floor(Math.random() * 15000),
-        reach: 35000 + Math.floor(Math.random() * 10000),
-        engagement: 1800 + Math.floor(Math.random() * 500),
-        engagementRate: (3.5 + Math.random() * 1.5).toFixed(2),
-        metadata: {
-          topHashtags: ["#sustainability", "#ecofriendly", "#fashion"],
-          bestPostTime: "3:00 PM",
-          audienceGrowth: Math.random() > 0.5 ? "positive" : "stable"
-        }
-      });
+
+      analyticsPromises.push(
+        storage.createAnalyticsMetric({
+          organizationId: org.id,
+          date,
+          followers: baseFollowers + variation + i * 10,
+          following: 1200 + Math.floor(Math.random() * 50),
+          posts: 120 + Math.floor(i / 5),
+          impressions: 45000 + Math.floor(Math.random() * 15000),
+          reach: 35000 + Math.floor(Math.random() * 10000),
+          engagement: 1800 + Math.floor(Math.random() * 500),
+          engagementRate: (3.5 + Math.random() * 1.5).toFixed(2),
+          metadata: {
+            topHashtags: ["#sustainability", "#ecofriendly", "#fashion"],
+            bestPostTime: "3:00 PM",
+            audienceGrowth: Math.random() > 0.5 ? "positive" : "stable",
+          },
+        }),
+      );
     }
+    await Promise.all(analyticsPromises);
 
     console.log("✅ Created analytics metrics");
 
@@ -129,36 +133,54 @@ export async function seedDummyData() {
       {
         organizationId: org.id,
         createdBy: currentUser?.id || "system",
-        caption: "🌱 Excited to announce our new sustainable clothing line! Made from 100% organic cotton and recycled materials. #SustainableFashion #EcoFriendly #OrganicCotton",
-        mediaUrls: ["https://images.unsplash.com/photo-1445205170230-053b83016050?w=600&h=600&fit=crop"],
-        hashtags: ["#SustainableFashion", "#EcoFriendly", "#OrganicCotton", "#EthicalFashion"],
+        caption:
+          "🌱 Excited to announce our new sustainable clothing line! Made from 100% organic cotton and recycled materials. #SustainableFashion #EcoFriendly #OrganicCotton",
+        mediaUrls: [
+          "https://images.unsplash.com/photo-1445205170230-053b83016050?w=600&h=600&fit=crop",
+        ],
+        hashtags: [
+          "#SustainableFashion",
+          "#EcoFriendly",
+          "#OrganicCotton",
+          "#EthicalFashion",
+        ],
         scheduledFor: new Date(Date.now() + 2 * 60 * 60 * 1000), // 2 hours from now
         status: "scheduled",
         metadata: {
           targetAudience: "eco-conscious millennials",
-          campaignType: "product_launch"
-        }
+          campaignType: "product_launch",
+        },
       },
       {
         organizationId: org.id,
         createdBy: currentUser?.id || "system",
-        caption: "Behind the scenes at our eco-friendly production facility ♻️ Every step of our process is designed to minimize environmental impact.",
-        mediaUrls: ["https://images.unsplash.com/photo-1558618644-fbd87c7653f5?w=600&h=600&fit=crop"],
-        hashtags: ["#BehindTheScenes", "#SustainableProduction", "#EcoManufacturing"],
+        caption:
+          "Behind the scenes at our eco-friendly production facility ♻️ Every step of our process is designed to minimize environmental impact.",
+        mediaUrls: [
+          "https://images.unsplash.com/photo-1558618644-fbd87c7653f5?w=600&h=600&fit=crop",
+        ],
+        hashtags: [
+          "#BehindTheScenes",
+          "#SustainableProduction",
+          "#EcoManufacturing",
+        ],
         publishedAt: new Date(Date.now() - 24 * 60 * 60 * 1000), // 1 day ago
         status: "published",
         igPostId: "mock_ig_123456",
         metadata: {
           likes: 1247,
           comments: 89,
-          shares: 34
-        }
+          shares: 34,
+        },
       },
       {
         organizationId: org.id,
         createdBy: currentUser?.id || "system",
-        caption: "Customer spotlight! 🌟 @customer_jane loving her new sustainable wardrobe. Thank you for choosing eco-friendly fashion!",
-        mediaUrls: ["https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=600&h=600&fit=crop"],
+        caption:
+          "Customer spotlight! 🌟 @customer_jane loving her new sustainable wardrobe. Thank you for choosing eco-friendly fashion!",
+        mediaUrls: [
+          "https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=600&h=600&fit=crop",
+        ],
         hashtags: ["#CustomerSpotlight", "#SustainableStyle", "#EcoFashion"],
         publishedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
         status: "published",
@@ -166,14 +188,12 @@ export async function seedDummyData() {
         metadata: {
           likes: 892,
           comments: 67,
-          shares: 23
-        }
-      }
+          shares: 23,
+        },
+      },
     ];
 
-    for (const postData of posts) {
-      await storage.createPost(postData);
-    }
+    await Promise.all(posts.map((postData) => storage.createPost(postData)));
 
     console.log("✅ Created Instagram posts");
 
@@ -183,45 +203,47 @@ export async function seedDummyData() {
         organizationId: org.id,
         type: "weekly_analysis",
         title: "Weekly Performance Analysis",
-        content: "This week showed strong performance across all key metrics. Your sustainable fashion content resonated particularly well with your target audience.",
+        content:
+          "This week showed strong performance across all key metrics. Your sustainable fashion content resonated particularly well with your target audience.",
         insights: [
           "Engagement rate increased by 18% compared to last week",
           "Sustainability-focused posts received 35% more likes",
           "Best posting time: Tuesday at 3:00 PM",
-          "Hashtag #SustainableFashion drove 40% of post reach"
+          "Hashtag #SustainableFashion drove 40% of post reach",
         ],
         recommendations: [
           "Continue focusing on behind-the-scenes content",
           "Increase use of video content (Reels) for better engagement",
           "Consider collaborating with micro-influencers in the sustainability space",
-          "Schedule more posts during peak engagement hours (2-4 PM)"
+          "Schedule more posts during peak engagement hours (2-4 PM)",
         ],
-        generatedBy: currentUser?.id || "ai-system"
+        generatedBy: currentUser?.id || "ai-system",
       },
       {
         organizationId: org.id,
         type: "content_strategy",
         title: "Content Strategy Recommendations",
-        content: "Based on your audience analysis and performance data, here are strategic recommendations for your content calendar.",
+        content:
+          "Based on your audience analysis and performance data, here are strategic recommendations for your content calendar.",
         insights: [
           "Your audience is most active on weekdays",
           "Educational content about sustainability performs 25% better",
           "User-generated content drives 60% more engagement",
-          "Stories with polls increase follower interaction by 40%"
+          "Stories with polls increase follower interaction by 40%",
         ],
         recommendations: [
           "Develop a weekly series about sustainable living tips",
           "Launch a user-generated content campaign",
           "Create educational carousel posts about eco-friendly materials",
-          "Implement more interactive story features"
+          "Implement more interactive story features",
         ],
-        generatedBy: currentUser?.id || "ai-system"
-      }
+        generatedBy: currentUser?.id || "ai-system",
+      },
     ];
 
-    for (const reportData of reports) {
-      await storage.createAIReport(reportData);
-    }
+    await Promise.all(
+      reports.map((reportData) => storage.createAIReport(reportData)),
+    );
 
     console.log("✅ Created AI reports");
 
@@ -240,8 +262,8 @@ export async function seedDummyData() {
           width: 1920,
           height: 1080,
           description: "Hero image for sustainable fashion collection",
-          photographer: "EcoStyle Creative Team"
-        }
+          photographer: "EcoStyle Creative Team",
+        },
       },
       {
         organizationId: org.id,
@@ -256,8 +278,9 @@ export async function seedDummyData() {
           duration: 45,
           width: 1080,
           height: 1920,
-          description: "Behind the scenes at our sustainable production facility"
-        }
+          description:
+            "Behind the scenes at our sustainable production facility",
+        },
       },
       {
         organizationId: org.id,
@@ -272,20 +295,19 @@ export async function seedDummyData() {
           width: 512,
           height: 512,
           description: "EcoStyle brand logo with transparent background",
-          usage: "branding"
-        }
-      }
+          usage: "branding",
+        },
+      },
     ];
 
-    for (const mediaData of mediaAssets) {
-      await storage.createMediaAsset(mediaData);
-    }
+    await Promise.all(
+      mediaAssets.map((mediaData) => storage.createMediaAsset(mediaData)),
+    );
 
     console.log("✅ Created media assets");
 
     console.log("🎉 Dummy data seeding completed successfully!");
     return { success: true, organizationId: org.id };
-
   } catch (error) {
     console.error("❌ Error seeding dummy data:", error);
     return { success: false, error };
