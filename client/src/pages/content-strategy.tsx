@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useStore } from '@/store/useStore';
 import { Loader2, Edit3, Save, RefreshCw, FileText, Trash } from 'lucide-react';
+import type { AIReport } from '@shared/schema';
 
 interface QuestionnaireData {
   // Business Goals & Objectives
@@ -79,11 +80,17 @@ export default function ContentStrategyPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [editedStrategy, setEditedStrategy] = useState<string>('');
   const [currentStrategyId, setCurrentStrategyId] = useState<string | null>(null);
-  const [savedStrategies, setSavedStrategies] = useState<any[]>([]);
+  const [savedStrategies, setSavedStrategies] = useState<AIReport[]>([]);
   const [showSavedStrategies, setShowSavedStrategies] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
   const { currentOrganization } = useStore();
+
+  interface StrategyResponse {
+    strategy: string;
+    savedStrategyId?: string;
+    isDemo?: boolean;
+  }
 
   // Load saved strategies
   const loadSavedStrategies = async () => {
@@ -117,12 +124,14 @@ export default function ContentStrategyPage() {
       });
       
       if (!response.ok) {
-        throw new Error('Failed to generate strategy');
+        const error = new Error('Failed to generate strategy');
+        (error as Error & { response?: Response }).response = response;
+        throw error;
       }
       
       return response.json();
     },
-    onSuccess: (data: any) => {
+    onSuccess: (data: StrategyResponse) => {
       setGeneratedStrategy(data.strategy);
       setEditedStrategy(data.strategy);
       setCurrentStrategyId(data.savedStrategyId);
@@ -132,7 +141,7 @@ export default function ContentStrategyPage() {
       });
       loadSavedStrategies(); // Refresh the saved strategies list
     },
-    onError: async (error: any) => {
+    onError: async (error: Error & { response?: Response }) => {
       console.error("Strategy generation error:", error);
       
       // Try to parse the response to see if we got a fallback strategy
@@ -210,7 +219,7 @@ export default function ContentStrategyPage() {
     generateStrategyMutation.mutate(formData);
   };
 
-  const loadSavedStrategy = (strategy: any) => {
+  const loadSavedStrategy = (strategy: AIReport) => {
     setGeneratedStrategy(strategy.content);
     setEditedStrategy(strategy.content);
     setCurrentStrategyId(strategy.id);
