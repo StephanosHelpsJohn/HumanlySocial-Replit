@@ -21,6 +21,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { InstagramAccount } from "@shared/schema";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -97,7 +98,7 @@ export default function Dashboard() {
   });
 
   // Fetch Instagram accounts
-  const { data: instagramAccounts = [] } = useQuery<any[]>({
+  const { data: instagramAccounts = [] } = useQuery<InstagramAccount[]>({
     queryKey: ['/api/instagram-accounts', currentOrganization?.id],
     enabled: !!currentOrganization?.id,
   });
@@ -115,8 +116,8 @@ export default function Dashboard() {
     }
   });
 
-  const hasInstagramAccounts = (instagramAccounts as any[]).length > 0;
-  const activeAccounts = (instagramAccounts as any[]).filter((account: any) => account.isActive);
+  const hasInstagramAccounts = instagramAccounts.length > 0;
+  const activeAccounts = instagramAccounts.filter((account) => account.isActive);
 
   if (!currentOrganization) {
     return (
